@@ -502,6 +502,32 @@ body {
 .calendario__puntos { display: flex; gap: 2px; min-height: 7px; }
 .calendario__puntos i { width: 7px; height: 7px; border-radius: 50%; display: block; }
 
+/* ── Mi agenda del director (2026-12-11) ──────────────────── */
+#contenido-agenda { padding-bottom: 72px; }
+.agenda-hoy { margin: 0 auto var(--sp-md); display: flex; }
+.agenda-resumen { margin: 0 0 var(--sp-sm); font-size: 13px; font-weight: 500; color: var(--on-surface-variant); text-align: right; }
+.agenda-dia { margin-bottom: var(--sp-md); }
+.agenda-dia__titulo { margin: 0 0 var(--sp-sm); font-size: 15px; }
+.agenda-dia__ir {
+    border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--primary-dark); cursor: pointer;
+}
+.agenda-dia__ir:hover { text-decoration: underline; }
+.agenda-dia--hoy .agenda-dia__ir::after { content: ' · hoy'; font-weight: 400; color: var(--on-surface-variant); }
+.agenda-dia .evento-vacio { text-align: left; margin: 0 0 var(--sp-sm); font-size: 13px; }
+.actividad-card { display: flex; align-items: flex-start; gap: var(--sp-sm); cursor: default; }
+.actividad-card__check { padding-top: 2px; cursor: pointer; }
+.actividad-card__check input { width: 22px; height: 22px; accent-color: var(--primary-dark); cursor: pointer; }
+.actividad-card__cuerpo { flex: 1; min-width: 0; cursor: pointer; outline: none; }
+.actividad-card--hecha .evento-card__titulo { text-decoration: line-through; color: var(--on-surface-variant); font-weight: 500; }
+.actividad-card--hecha { opacity: .75; }
+.evento-card--consulta { cursor: default; background: var(--surface-variant); box-shadow: none; }
+.evento-card--consulta:hover { box-shadow: none; }
+.evento-chip--consulta { display: inline-flex; align-items: center; gap: 3px; }
+.evento-chip--consulta .material-icons { font-size: 14px !important; }
+.agenda-ayuda { display: flex; align-items: center; gap: var(--sp-sm); margin: var(--sp-sm) 0; font-size: 13px; color: var(--on-surface-variant); }
+.agenda-ayuda .material-icons { font-size: 18px !important; }
+.alert--aviso { background: var(--tertiary-container, #FFF3E0); color: var(--on-tertiary-container, #5D4037); margin-bottom: var(--sp-md); }
+
 .menu-proximo {
     display: flex; align-items: center; gap: var(--sp-sm); width: 100%; text-align: left; cursor: pointer;
     margin-bottom: var(--sp-md); padding: var(--sp-md); border: 0; border-left: 6px solid var(--color-evento, var(--primary));

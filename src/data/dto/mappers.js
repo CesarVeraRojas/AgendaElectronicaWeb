@@ -24,6 +24,7 @@ import { Circular, PaginaDeCirculares, LecturaDeCircular, FamiliaLectora } from 
 import { Jardin } from '../../domain/entities/Jardin.js';
 import { Cuenta } from '../../domain/entities/Cuenta.js';
 import { Evento, CalendarioDeEventos } from '../../domain/entities/Evento.js';
+import { ActividadAgenda, MiAgenda } from '../../domain/entities/MiAgenda.js';
 
 /** Algunos endpoints devuelven listas, otros {data:[...]}; normaliza a array. */
 export function comoLista(json) {
@@ -606,5 +607,34 @@ export function aCalendarioDeEventos(json) {
         puedeCrear:      json?.puede_crear === true,
         gruposParaCrear: (Array.isArray(json?.grupos_para_crear) ? json.grupos_para_crear : []).map(g => ({ id: Number(g.id), nombre: g.nombre })),
         eventos:         (Array.isArray(json?.eventos) ? json.eventos : []).map(aEvento),
+    });
+}
+
+/** Una actividad de mi_agenda.php y compañía (2026-12-11). */
+export function aActividadAgenda(j) {
+    return new ActividadAgenda({
+        id:              Number(j?.id),
+        categoria:       j?.categoria ?? 'otro',
+        categoriaNombre: j?.categoria_nombre ?? 'Otro',
+        color:           j?.color ?? 'gris',
+        titulo:          j?.titulo ?? '',
+        lugar:           j?.lugar ?? null,
+        nota:            j?.nota ?? '',
+        fecha:           j?.fecha,
+        horaInicio:      j?.hora_inicio ?? null,
+        horaFin:         j?.hora_fin ?? null,
+        hecha:           j?.hecha === true,
+    });
+}
+
+/** La respuesta de mi_agenda.php: sus actividades + los eventos del jardín, para consulta. */
+export function aMiAgenda(json) {
+    return new MiAgenda({
+        hoy:         json?.hoy ?? null,
+        desde:       json?.desde ?? null,
+        hasta:       json?.hasta ?? null,
+        categorias:  (Array.isArray(json?.categorias) ? json.categorias : []).map(c => ({ clave: c.clave, nombre: c.nombre, color: c.color ?? 'gris' })),
+        actividades: (Array.isArray(json?.actividades) ? json.actividades : []).map(aActividadAgenda),
+        eventos:     (Array.isArray(json?.eventos) ? json.eventos : []).map(aEvento),
     });
 }

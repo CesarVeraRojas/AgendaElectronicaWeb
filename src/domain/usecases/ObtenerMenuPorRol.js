@@ -37,6 +37,8 @@ export class ObtenerMenuPorRol {
             opciones.push(new OpcionMenu({ texto: 'Informe Asistencia',    icono: 'assessment',     ruta: 'informe-asistencia',        color: 'tertiary'  }));
             // BL-61: ver y borrar las fotos de todo el colegio. Borrar es sólo del director.
             opciones.push(new OpcionMenu({ texto: 'Fotos del Colegio',     icono: 'photo_library',  ruta: 'fotos-colegio',             color: 'primary'   }));
+            // 2026-12-11: su agenda personal (reuniones, tareas, citas). Sólo la ve él.
+            opciones.push(new OpcionMenu({ texto: 'Mi Agenda',             icono: 'today',          ruta: 'mi-agenda',                 color: 'secondary' }));
         }
 
         if (rol === Rol.PROFESIONAL || rol === Rol.DIRECTOR) {

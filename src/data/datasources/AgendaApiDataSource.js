@@ -146,6 +146,15 @@ export class AgendaApiDataSource {
     /** Se cancela, no se borra: las familias reciben el aviso. */
     cancelarEvento(eventoId)            { return this.http.post('cancelar_evento.php', { evento_id: eventoId }); }
 
+    // ── Mi agenda del director (2026-12-11) ─────────────────────
+    /** Sin rango, el servidor da de hoy a 30 días. Sólo director, sólo lo suyo. */
+    getMiAgenda(desde = null, hasta = null) { return this.http.get('mi_agenda.php', { desde, hasta }); }
+    /** Crear (sin actividad_id) o editar. */
+    guardarActividadAgenda(cuerpo)      { return this.http.post('guardar_actividad_agenda.php', cuerpo); }
+    marcarActividadAgenda(actividadId, hecha) { return this.http.post('marcar_actividad_agenda.php', { actividad_id: actividadId, hecha }); }
+    /** Se borra de verdad: es una nota personal. */
+    eliminarActividadAgenda(actividadId) { return this.http.post('eliminar_actividad_agenda.php', { actividad_id: actividadId }); }
+
     // ── Soporte (BL-74) ─────────────────────────────────────────
     getJardines()                       { return this.http.get('soporte_jardines.php'); }
     /** Jardín y primer director en una sola petición: el servidor los crea juntos o ninguno. */
