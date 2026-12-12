@@ -15,8 +15,16 @@ import { avisoError, avisoExito } from '../components/avisos.js';
 /** Borrador vivo de la pantalla. Persiste al ir a elegir destinatarios y volver. */
 let borrador = new NuevoMensaje({});
 let adjunto  = null;
+/**
+ * A dónde vuelve la flecha y a dónde se va tras enviar. Por defecto la bandeja;
+ * desde la ficha del directorio (2026-12-11), la ficha. Se conserva mientras
+ * se va y se vuelve del selector de destinatarios (conservarBorrador).
+ */
+let origen   = null;
 
 export function render() {
+    if (!EstadoRuta.conservarBorrador) origen = EstadoRuta.volverA ?? null;
+
     // Al llegar desde "Responder" o desde el selector de destinatarios
     if (EstadoRuta.borrador) {
         borrador = EstadoRuta.borrador;
@@ -30,7 +38,7 @@ export function render() {
 
     return html`
         <div class="page">
-            ${crudo(topBar({ titulo: 'Nuevo Mensaje', volverA: 'mensajes' }))}
+            ${crudo(topBar({ titulo: 'Nuevo Mensaje', volverA: origen ?? 'mensajes' }))}
             <div class="page-content">
                 <div class="field">
                     <label class="field__label" for="destinatarios">Para *</label>
@@ -102,7 +110,9 @@ export function init() {
             avisoExito(mensaje);
             borrador = new NuevoMensaje({});
             adjunto  = null;
-            navegar('mensajes');
+            const destino = origen ?? 'mensajes';
+            origen = null;
+            navegar(destino);
         } catch (e) {
             avisoError(e.message);
         } finally {

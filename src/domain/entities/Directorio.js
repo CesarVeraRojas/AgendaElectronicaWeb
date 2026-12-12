@@ -4,10 +4,13 @@
  *
  * Sólo lectura: los datos salen de estudiantes_por_grupo.php y de
  * get_parents_by_student.php. Aquí viven las reglas para leerlos: orden,
- * búsqueda sin tildes, la edad, cómo se nombran documento y género, y los
- * enlaces para llamar, escribir por WhatsApp o por correo. Fijadas en
+ * búsqueda sin tildes, la edad, cómo se nombran documento y género, los
+ * enlaces para llamar o escribir por WhatsApp, y el borrador del botón
+ * "Mensaje" (mensajería de la app; antes era un mailto, 2026-12-11). Fijadas en
  * tests/directorio.test.mjs (y, en la versión 3.0, en su espejo de Android).
  */
+
+import { NuevoMensaje, UsuarioMensaje } from './Mensaje.js';
 
 /** Un acudiente tal como lo ve el directorio. */
 export class AcudienteDirectorio {
@@ -164,10 +167,17 @@ export function enlaceLlamar(telefono) {
     return `tel:${t.startsWith('+') ? '+' : ''}${d}`;
 }
 
-/** El enlace de correo; null si no parece un correo. */
-export function enlaceCorreo(email) {
-    const e = String(email ?? '').trim();
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? `mailto:${e}` : null;
+/**
+ * El botón "Mensaje" abre Nuevo Mensaje con el acudiente ya en "Para" y el
+ * asunto en blanco (decisión del usuario, 2026-12-11). Una cuenta desactivada
+ * por soporte no puede entrar a leerlo: ahí el botón no se muestra.
+ */
+export const puedeRecibirMensaje = (a) => Boolean(a?.id) && a.activo !== false;
+
+export function borradorParaAcudiente(a) {
+    return new NuevoMensaje({
+        destinatarios: [new UsuarioMensaje({ id: a.id, userType: 'padre', displayName: a.nombreCompleto })],
+    });
 }
 
 /**

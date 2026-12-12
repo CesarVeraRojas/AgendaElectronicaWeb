@@ -6,8 +6,9 @@
 import { aAcudienteDirectorio, comoLista } from '../src/data/dto/mappers.js';
 import { ordenarNinos, filtrarNinos, iniciales, colorDeNino, edad, textoEdadCorta, textoEdad, textoNacimiento,
          textoDocumento, textoGenero, sinDato, ordenarAcudientes, tituloAcudientes, textoResumenGrupo,
-         numeroWhatsapp, enlaceWhatsapp, enlaceLlamar, enlaceCorreo, textoIngreso, SIN_DATO,
+         numeroWhatsapp, enlaceWhatsapp, enlaceLlamar, textoIngreso, SIN_DATO, puedeRecibirMensaje, borradorParaAcudiente,
          AcudienteDirectorio } from '../src/domain/entities/Directorio.js';
+import { NuevoMensaje, UsuarioMensaje } from '../src/domain/entities/Mensaje.js';
 import { ConsultarDirectorio } from '../src/domain/usecases/ConsultarDirectorio.js';
 import { ObtenerMenuPorRol } from '../src/domain/usecases/ObtenerMenuPorRol.js';
 import { Sesion, Rol } from '../src/domain/entities/Sesion.js';
@@ -100,9 +101,23 @@ eq('llamar', enlaceLlamar('310 555 1234'), 'tel:3105551234');
 eq('llamar con +', enlaceLlamar('+57 310 555 1234'), 'tel:+573105551234');
 eq('llamar fijo', enlaceLlamar('601 345 6789'), 'tel:6013456789');
 eq('llamar muy corto', enlaceLlamar('123'), null);
-eq('correo', enlaceCorreo(' m@x.co '), 'mailto:m@x.co');
-eq('correo inválido', enlaceCorreo('no tiene'), null);
-eq('correo vacío', enlaceCorreo(null), null);
+
+console.log('\n── Botón Mensaje (mensajería de la app)');
+const bor = borradorParaAcudiente(acs[1]);
+check('borrador para María: un destinatario padre con su id y nombre', bor instanceof NuevoMensaje
+      && bor.destinatarios.length === 1 && bor.destinatarios[0] instanceof UsuarioMensaje
+      && bor.destinatarios[0].id === 8 && bor.destinatarios[0].userType === 'padre'
+      && bor.destinatarios[0].displayName === 'María Gómez', JSON.stringify(bor));
+check('asunto y mensaje en blanco, sin adjunto', bor.asunto === '' && bor.mensaje === '' && bor.adjunto === null);
+check('en blanco no se puede enviar todavía', bor.esValido() === false);
+bor.asunto = 'Reunión'; bor.mensaje = 'Hola';
+check('con asunto y texto, sí', bor.esValido() === true);
+check('el repositorio lo manda como destinatario_type padre', JSON.stringify(bor.destinatarios.map(d => ({ destinatario_id: d.id, destinatario_type: d.userType })))
+      === '[{"destinatario_id":8,"destinatario_type":"padre"}]');
+check('cuenta activa → puede recibir', puedeRecibirMensaje(acs[1]) === true);
+check('sin correo también puede recibir', puedeRecibirMensaje(acs[0]) === true && acs[0].email === null);
+check('cuenta desactivada → no', puedeRecibirMensaje(aAcudienteDirectorio({ id: 3, activo: '0' })) === false);
+check('sin id → no', puedeRecibirMensaje({ activo: true }) === false);
 
 console.log('\n── Último inicio de sesión');
 eq('nunca', textoIngreso(null, HOY), { entro: false, texto: 'Aún no ha iniciado sesión en la app' });

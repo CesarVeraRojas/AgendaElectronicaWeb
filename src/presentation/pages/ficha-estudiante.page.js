@@ -2,7 +2,8 @@
  * ficha-estudiante.page.js — La ficha de un niño en el directorio (2026-12-11).
  *
  * Datos del niño y de cada acudiente (el contacto principal primero), con
- * botones para llamar, escribir por WhatsApp (sólo celulares) o por correo, si
+ * botones para llamar, escribir por WhatsApp (sólo celulares) o mandar un
+ * mensaje por la app (Nuevo Mensaje con el acudiente ya puesto), si
  * ya inició sesión en la app, y "Editar datos" hacia Actualizar Datos. Sólo
  * lectura: no cambia nada por sí misma.
  *
@@ -11,7 +12,8 @@
 import { Casos }               from '../../core/container.js';
 import { navegar, EstadoRuta } from '../router/index.js';
 import { iniciales, colorDeNino, textoNacimiento, textoDocumento, textoGenero, sinDato, tituloAcudientes,
-         enlaceLlamar, enlaceWhatsapp, enlaceCorreo, textoIngreso, TEXTO_SIN_ACUDIENTES } from '../../domain/entities/Directorio.js';
+         enlaceLlamar, enlaceWhatsapp, textoIngreso, puedeRecibirMensaje, borradorParaAcudiente,
+         TEXTO_SIN_ACUDIENTES } from '../../domain/entities/Directorio.js';
 import { html, crudo }         from '../components/html.js';
 import { topBar, filaInfo, spinner, bloqueError } from '../components/ui.js';
 import { hoyIso }              from '../components/formato.js';
@@ -40,8 +42,10 @@ function tarjetaAcudiente(a, hoy) {
     const botones = [
         botonEnlace(enlaceLlamar(a.telefono), 'call', 'Llamar', 'btn--outlined'),
         botonEnlace(enlaceWhatsapp(a.telefono), 'chat', 'WhatsApp', 'btn--whatsapp', true),
-        botonEnlace(enlaceCorreo(a.email), 'mail', 'Correo', 'btn--outlined'),
-    ].join('');
+    ].join('') + (puedeRecibirMensaje(a) ? html`
+        <button class="btn btn--outlined" data-mensaje-acudiente="${a.id}">
+            <span class="material-icons">mail</span><span class="btn__label">Mensaje</span>
+        </button>` : '');
     return html`
         <section class="card acudiente">
             <div class="card__body">
@@ -115,6 +119,12 @@ export async function init() {
     cont.addEventListener('click', (ev) => {
         if (ev.target.closest('#btn-editar-nino')) {
             navegar('actualizar-datos', { editar: { tipo: 'estudiante', id: e.id }, volverA: 'ficha-estudiante' });
+            return;
+        }
+        const m = ev.target.closest('[data-mensaje-acudiente]');
+        if (m) {
+            const a = acudientes.find(x => String(x.id) === m.dataset.mensajeAcudiente);
+            if (a) navegar('compose-mensaje', { borrador: borradorParaAcudiente(a), volverA: 'ficha-estudiante' });
             return;
         }
         const b = ev.target.closest('[data-editar-acudiente]');
