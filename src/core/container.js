@@ -93,6 +93,7 @@ import { AtenderCuentas }            from '../domain/usecases/AtenderCuentas.js'
 import { AdministrarEventos }        from '../domain/usecases/AdministrarEventos.js';
 import { AdministrarMiAgenda }       from '../domain/usecases/AdministrarMiAgenda.js';
 import { ConsultarDirectorio }       from '../domain/usecases/ConsultarDirectorio.js';
+import { GestionarGruposDelNino }    from '../domain/usecases/GestionarGruposDelNino.js';
 
 function construir() {
     // ── Fuentes de datos ────────────────────────────────────────
@@ -194,6 +195,7 @@ function construir() {
             administrarEventos:         new AdministrarEventos(repos),
             administrarMiAgenda:        new AdministrarMiAgenda(repos),
             consultarDirectorio:        new ConsultarDirectorio(repos),
+            gestionarGruposDelNino:     new GestionarGruposDelNino(repos),
         },
     };
 }

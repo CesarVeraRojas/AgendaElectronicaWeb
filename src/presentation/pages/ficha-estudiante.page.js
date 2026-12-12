@@ -8,18 +8,27 @@
  * lectura: no cambia nada por sí misma.
  *
  * Al volver de Actualizar Datos se relee todo, para mostrar lo corregido.
+ *
+ * Grupos (2026-12-11): un niño puede estar en varios grupos. La sección
+ * "Grupos" los muestra con una ✕ para quitarlo de cada uno (con confirmación;
+ * nunca del único) y "Agregar a un grupo" abre un diálogo con casillas.
  */
 import { Casos }               from '../../core/container.js';
 import { navegar, EstadoRuta } from '../router/index.js';
-import { iniciales, colorDeNino, textoNacimiento, textoDocumento, textoGenero, sinDato, tituloAcudientes,
+import { textoGruposDe, tituloGrupos, confirmacionQuitar, avisoUltimoGrupo, puedeQuitarse,
+         estaEnGrupo } from '../../domain/entities/GruposDelNino.js';
+import { iniciales, colorDeNino, textoEdad, textoNacimiento, textoDocumento, textoGenero, sinDato, tituloAcudientes,
          enlaceLlamar, enlaceWhatsapp, textoIngreso, puedeRecibirMensaje, borradorParaAcudiente,
          TEXTO_SIN_ACUDIENTES } from '../../domain/entities/Directorio.js';
 import { html, crudo }         from '../components/html.js';
 import { topBar, filaInfo, spinner, bloqueError } from '../components/ui.js';
 import { hoyIso }              from '../components/formato.js';
+import { abrirDialogo, confirmar, informar } from '../components/dialogo.js';
+import { avisoExito, avisoError } from '../components/avisos.js';
 
 let estudiante = null;     // el de la lista (se relee al entrar)
-let grupo = null;          // { id, nombre }
+let grupo = null;          // { id, nombre } — el grupo desde el que se abrió
+let susGrupos = null;      // [{id, nombre}] o null si no se pudieron leer
 
 export function render() {
     if (EstadoRuta.estudiante) { estudiante = EstadoRuta.estudiante; grupo = EstadoRuta.grupo ?? null; }
@@ -75,6 +84,25 @@ function tarjetaAcudiente(a, hoy) {
         </section>`;
 }
 
+function seccionGrupos() {
+    if (!susGrupos) return '';
+    return html`
+        <h3 class="seccion-titulo"><span class="material-icons">groups</span>${tituloGrupos(susGrupos.length)}</h3>
+        <section class="card">
+            <div class="card__body">
+                <div class="grupos-nino">
+                    ${crudo(susGrupos.length ? susGrupos.map(g => html`
+                        <span class="chip-grupo">${g.nombre}<button class="chip-grupo__quitar" data-quitar-grupo="${g.id}"
+                              title="Quitar de ${g.nombre}" aria-label="Quitar de ${g.nombre}"><span class="material-icons">close</span></button></span>`).join('')
+                        : html`<span class="evento-vacio">${textoGruposDe([])}</span>`)}
+                </div>
+                <button class="btn btn--outlined grupos-nino__agregar" id="btn-agregar-grupo">
+                    <span class="material-icons">add</span><span class="btn__label">Agregar a un grupo</span>
+                </button>
+            </div>
+        </section>`;
+}
+
 function pintar(cont, e, acudientes) {
     const hoy = hoyIso();
     cont.innerHTML = html`
@@ -83,7 +111,8 @@ function pintar(cont, e, acudientes) {
                 <span class="nino__avatar nino__avatar--grande" style="background:${colorDeNino(e.id)}">${iniciales(e)}</span>
                 <div>
                     <h2 class="ficha-cab__nombre">${e.nombres} ${e.apellidos}</h2>
-                    ${crudo(grupo ? html`<p class="ficha-cab__grupo">Grupo ${grupo.nombre}</p>` : '')}
+                    ${crudo(susGrupos ? (textoEdad(e.fechaNacimiento, hoy) ? html`<p class="ficha-cab__grupo">${textoEdad(e.fechaNacimiento, hoy)}</p>` : '')
+                                      : (grupo ? html`<p class="ficha-cab__grupo">Grupo ${grupo.nombre}</p>` : ''))}
                 </div>
             </div>
             <div class="card__body ficha-datos">
@@ -94,6 +123,7 @@ function pintar(cont, e, acudientes) {
                 ${crudo(siHay('Teléfono:', e.telefono))}
             </div>
         </section>
+        ${crudo(seccionGrupos())}
         <h3 class="seccion-titulo"><span class="material-icons">family_restroom</span>${tituloAcudientes(acudientes.length)}</h3>
         ${crudo(acudientes.length ? acudientes.map(a => tarjetaAcudiente(a, hoy)).join('')
                                   : html`<p class="evento-vacio">${TEXTO_SIN_ACUDIENTES}</p>`)}
@@ -109,10 +139,13 @@ export async function init() {
     let acudientes;
     try {
         // Se releen los datos del niño (pudieron corregirse en Actualizar Datos).
-        const [delGrupo, acs] = await Promise.all([
+        const [delGrupo, acs, grs] = await Promise.all([
             grupo ? Casos.consultarDirectorio.ninosDelGrupo(grupo.id) : Promise.resolve([]),
             Casos.consultarDirectorio.acudientesDe(estudiante.id),
+            // Si no se pueden leer sus grupos, la ficha sale igual, sin esa sección.
+            Casos.gestionarGruposDelNino.gruposDe(estudiante.id).catch(() => null),
         ]);
+        susGrupos = grs;
         e = delGrupo.find(x => String(x.id) === String(estudiante.id)) ?? estudiante;
         estudiante = e;
         acudientes = acs;
@@ -122,7 +155,64 @@ export async function init() {
     }
     pintar(cont, e, acudientes);
 
-    cont.addEventListener('click', (ev) => {
+    const repintarGrupos = async () => {
+        susGrupos = await Casos.gestionarGruposDelNino.gruposDe(e.id).catch(() => susGrupos);
+        pintar(cont, e, acudientes);
+    };
+
+    cont.addEventListener('click', async (ev) => {
+        const q = ev.target.closest('[data-quitar-grupo]');
+        if (q) {
+            const g = susGrupos.find(x => String(x.id) === q.dataset.quitarGrupo);
+            if (!g) return;
+            if (!puedeQuitarse(susGrupos)) { await informar(avisoUltimoGrupo(e, g)); return; }
+            if (!await confirmar({ ...confirmacionQuitar(e, g, susGrupos), aceptar: 'Sí, quitar', peligro: true })) return;
+            try {
+                await Casos.gestionarGruposDelNino.quitarDeGrupo(e, g, susGrupos);
+                avisoExito(`${e.nombres} ya no está en ${g.nombre}.`);
+            } catch (err) {
+                if (err.status === 409) await informar(avisoUltimoGrupo(e, g));
+                else avisoError(err.message);
+            }
+            await repintarGrupos();
+            return;
+        }
+        if (ev.target.closest('#btn-agregar-grupo')) {
+            let todos;
+            try {
+                todos = await Casos.obtenerGruposDelUsuario.ejecutar(Casos.obtenerSesion.ejecutar());
+            } catch (err) { avisoError(err.message); return; }
+            const libres = todos.filter(g => !estaEnGrupo(susGrupos, g.id));
+            if (!libres.length) {
+                await informar({ titulo: 'No hay más grupos', parrafos: [`${e.nombres} ya está en todos los grupos del jardín. Puede crear uno nuevo en Crear Grupo.`] });
+                return;
+            }
+            const casillas = todos.map(g => {
+                const ya = estaEnGrupo(susGrupos, g.id);
+                return html`
+                    <label class="check-nino${crudo(ya ? ' check-nino--ya' : '')}">
+                        <input type="checkbox" value="${g.id}"${crudo(ya ? ' checked disabled' : '')} />
+                        <span class="nino__datos"><span class="nino__nombre">${g.nombreGrupo}</span>
+                        ${crudo(ya ? '<span class="nino__sub">Ya está en este grupo</span>' : '')}</span>
+                    </label>`;
+            }).join('');
+            const { valor, datos } = await abrirDialogo({
+                titulo: `Agregar a ${e.nombres} a un grupo`,
+                parrafos: ['Marque uno o varios grupos.'],
+                cuerpo: `<div class="dialogo__lista">${casillas}</div>`,
+                botones: [{ texto: 'Cancelar', valor: null }, { texto: 'Agregar', valor: 'si' }],
+                leer: (el) => [...el.querySelectorAll('input[type=checkbox]:checked:not(:disabled)')].map(c => Number(c.value)),
+            });
+            if (valor !== 'si') return;
+            if (!datos.length) { avisoError('No marcó ningún grupo.'); return; }
+            try {
+                await Casos.gestionarGruposDelNino.agregarAGrupos(e.id, datos);
+                const nombres = todos.filter(g => datos.includes(Number(g.id))).map(g => g.nombreGrupo);
+                avisoExito(`${e.nombres} ahora también está en ${nombres.join(', ')}.`);
+            } catch (err) { avisoError(err.message); }
+            await repintarGrupos();
+            return;
+        }
         if (ev.target.closest('#btn-editar-nino')) {
             navegar('actualizar-datos', { editar: { tipo: 'estudiante', id: e.id }, volverA: 'ficha-estudiante' });
             return;

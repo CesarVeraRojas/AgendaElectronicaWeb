@@ -150,6 +150,14 @@ export class AgendaApiDataSource {
     /** Los acudientes de un niño, con el contacto principal. Director (todo su jardín) y profesional (sus grupos). */
     getAcudientesDeEstudiante(estudianteId) { return this.http.get('get_parents_by_student.php', { student_id: estudianteId }); }
 
+    // ── Niño en varios grupos (2026-12-11) ───────────────────────
+    /** Con id: {grupos:[{id,nombre_grupo}]}. Sin id: {pertenencias:[{estudiante_id,grupo_id,nombre_grupo}]} del jardín. */
+    getGruposDeEstudiante(estudianteId = null) { return this.http.get('grupos_de_estudiante.php', { estudiante_id: estudianteId }); }
+    /** Lo saca de un grupo; 409 si es su único grupo. */
+    quitarEstudianteDeGrupo(estudianteId, grupoId) {
+        return this.http.post('quitar_estudiante_grupo.php', { estudiante_id: estudianteId, grupo_id: grupoId });
+    }
+
     // ── Mi agenda del director (2026-12-11) ─────────────────────
     /** Sin rango, el servidor da de hoy a 30 días. Sólo director, sólo lo suyo. */
     getMiAgenda(desde = null, hasta = null) { return this.http.get('mi_agenda.php', { desde, hasta }); }

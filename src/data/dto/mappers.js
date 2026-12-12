@@ -641,6 +641,16 @@ export function aMiAgenda(json) {
 }
 
 /** Un acudiente de get_parents_by_student.php (directorio, 2026-12-11). */
+/** Una fila de grupos_de_estudiante.php sin parámetro (2026-12-11). */
+export function aPertenenciaGrupo(j) {
+    return { estudianteId: Number(j?.estudiante_id), grupoId: Number(j?.grupo_id), nombreGrupo: String(j?.nombre_grupo ?? '') };
+}
+
+/** Un grupo de grupos_de_estudiante.php?estudiante_id=N (2026-12-11). */
+export function aGrupoDeNino(j) {
+    return { id: Number(j?.id), nombre: String(j?.nombre_grupo ?? '') };
+}
+
 export function aAcudienteDirectorio(j) {
     return new AcudienteDirectorio({
         id:            Number(j?.id),
