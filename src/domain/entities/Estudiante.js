@@ -41,9 +41,11 @@ export class Acudiente {
 
     /** Un acudiente sólo cuenta si TODOS sus campos vienen llenos (regla de CrearEstudianteActivity). */
     estaCompleto() {
+        // La dirección es opcional desde el 2026-12-11; teléfono y correo, no
+        // (con el correo entra a la app). El servidor exige lo mismo.
         const requeridos = [
             'tipoDocumento', 'documento', 'nombres', 'apellidos',
-            'parentesco', 'telefono', 'direccion', 'email', 'password',
+            'parentesco', 'telefono', 'email', 'password',
         ];
         return requeridos.every(c => String(this[c] ?? '').trim() !== '');
     }

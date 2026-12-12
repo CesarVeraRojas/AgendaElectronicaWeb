@@ -30,7 +30,7 @@ export class CrearEstudianteCompleto {
             throw new ValidationError('Por favor, seleccione un grupo.');
         }
         if (!acudiente1?.estaCompleto()) {
-            throw new ValidationError('Complete todos los datos del primer acudiente.');
+            throw new ValidationError('Complete los datos obligatorios (*) del primer acudiente.');
         }
 
         // Paso 1 — Estudiante

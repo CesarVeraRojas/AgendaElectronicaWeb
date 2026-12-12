@@ -89,6 +89,9 @@ const lleno = new Acudiente({tipoDocumento:'CC',documento:'1',nombres:'A',apelli
     parentesco:'Papá',telefono:'3',direccion:'d',email:'e@e.com',password:'p'});
 check('acudiente completo → true',        lleno.estaCompleto() === true);
 check('falta un campo → false',           new Acudiente({...lleno, email:''}).estaCompleto() === false);
+check('sin dirección → true (opcional desde 2026-12-11)', new Acudiente({...lleno, direccion:''}).estaCompleto() === true);
+check('sin teléfono → false',             new Acudiente({...lleno, telefono:' '}).estaCompleto() === false);
+check('sin contraseña → false',           new Acudiente({...lleno, password:''}).estaCompleto() === false);
 check('campo sólo con espacios → false',  new Acudiente({...lleno, nombres:'   '}).estaCompleto() === false);
 
 console.log('\n── Asistencia: se envía uno por uno y en mayúsculas ──');

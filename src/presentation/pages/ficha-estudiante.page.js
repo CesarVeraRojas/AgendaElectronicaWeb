@@ -31,6 +31,12 @@ export function render() {
         </div>`;
 }
 
+/**
+ * Dirección y teléfono del NIÑO ya no se piden al matricular (2026-12-11):
+ * sólo se muestran si el niño los tiene guardados de antes.
+ */
+const siHay = (etiqueta, valor) => String(valor ?? '').trim() ? filaInfo(etiqueta, String(valor).trim()) : '';
+
 /** Un botón de contacto que es un enlace; si no hay enlace, no se pinta. */
 const botonEnlace = (href, icono, texto, clase, externo = false) => href ? html`
     <a class="btn ${clase}" href="${href}"${crudo(externo ? ' target="_blank" rel="noopener noreferrer"' : '')}>
@@ -84,8 +90,8 @@ function pintar(cont, e, acudientes) {
                 ${crudo(filaInfo('Documento:', textoDocumento(e.tipoDocumento, e.documento)))}
                 ${crudo(filaInfo('Nacimiento:', textoNacimiento(e.fechaNacimiento, hoy)))}
                 ${crudo(filaInfo('Género:', textoGenero(e.genero)))}
-                ${crudo(filaInfo('Dirección:', sinDato(e.direccion)))}
-                ${crudo(filaInfo('Teléfono:', sinDato(e.telefono)))}
+                ${crudo(siHay('Dirección:', e.direccion))}
+                ${crudo(siHay('Teléfono:', e.telefono))}
             </div>
         </section>
         <h3 class="seccion-titulo"><span class="material-icons">family_restroom</span>${tituloAcudientes(acudientes.length)}</h3>
