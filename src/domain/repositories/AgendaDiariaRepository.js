@@ -7,4 +7,6 @@ export class AgendaDiariaRepository {
     obtener(estudianteId, fecha)       { noImplementado('AgendaDiariaRepository', 'obtener'); }
     /** @returns {Promise<AgendaDiaria[]>} */
     listarPorRango(estudianteId, desde, hasta) { noImplementado('AgendaDiariaRepository', 'listarPorRango'); }
+    /** Ids de los niños del grupo con agenda ese día (2026-12-11). @returns {Promise<number[]>} */
+    idsConAgenda(grupoId, fecha)       { noImplementado('AgendaDiariaRepository', 'idsConAgenda'); }
 }

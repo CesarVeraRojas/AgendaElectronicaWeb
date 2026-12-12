@@ -12,19 +12,26 @@
  * Grupos (2026-12-11): un niño puede estar en varios grupos. La sección
  * "Grupos" los muestra con una ✕ para quitarlo de cada uno (con confirmación;
  * nunca del único) y "Agregar a un grupo" abre un diálogo con casillas.
+ *
+ * Foto de perfil (2026-12-11): arriba, grande; "Agregar foto" / "Cambiar foto"
+ * ofrece tomar o subir una (cámara o archivo) o elegir una de su galería
+ * (pantalla elegir-foto-perfil), y "Quitar foto" vuelve a las iniciales.
  */
 import { Casos }               from '../../core/container.js';
 import { navegar, EstadoRuta } from '../router/index.js';
 import { textoGruposDe, tituloGrupos, confirmacionQuitar, avisoUltimoGrupo, puedeQuitarse,
          estaEnGrupo } from '../../domain/entities/GruposDelNino.js';
-import { iniciales, colorDeNino, textoEdad, textoNacimiento, textoDocumento, textoGenero, sinDato, tituloAcudientes,
+import { tituloOpciones, textoOpcionGaleria, tituloConfirmar, TEXTO_CONFIRMAR, confirmacionQuitarFoto,
+         problemaConArchivo } from '../../domain/entities/FotoPerfil.js';
+import { avatarNino }          from '../components/avatarNino.js';
+import { textoEdad, textoNacimiento, textoDocumento, textoGenero, sinDato, tituloAcudientes,
          enlaceLlamar, enlaceWhatsapp, textoIngreso, puedeRecibirMensaje, borradorParaAcudiente,
          TEXTO_SIN_ACUDIENTES } from '../../domain/entities/Directorio.js';
 import { html, crudo }         from '../components/html.js';
 import { topBar, filaInfo, spinner, bloqueError } from '../components/ui.js';
 import { hoyIso }              from '../components/formato.js';
 import { abrirDialogo, confirmar, informar } from '../components/dialogo.js';
-import { avisoExito, avisoError } from '../components/avisos.js';
+import { aviso, avisoExito, avisoError } from '../components/avisos.js';
 
 let estudiante = null;     // el de la lista (se relee al entrar)
 let grupo = null;          // { id, nombre } — el grupo desde el que se abrió
@@ -107,12 +114,18 @@ function pintar(cont, e, acudientes) {
     const hoy = hoyIso();
     cont.innerHTML = html`
         <section class="card">
-            <div class="ficha-cab">
-                <span class="nino__avatar nino__avatar--grande" style="background:${colorDeNino(e.id)}">${iniciales(e)}</span>
+            <div class="ficha-cab ficha-cab--foto">
+                ${crudo(avatarNino(e, 'nino__avatar--perfil'))}
                 <div>
                     <h2 class="ficha-cab__nombre">${e.nombres} ${e.apellidos}</h2>
                     ${crudo(susGrupos ? (textoEdad(e.fechaNacimiento, hoy) ? html`<p class="ficha-cab__grupo">${textoEdad(e.fechaNacimiento, hoy)}</p>` : '')
                                       : (grupo ? html`<p class="ficha-cab__grupo">Grupo ${grupo.nombre}</p>` : ''))}
+                </div>
+                <div class="foto-acciones">
+                    ${crudo(e.fotoPerfil ? html`
+                        <button class="btn btn--outlined" id="btn-foto"><span class="material-icons">photo_camera</span><span class="btn__label">Cambiar foto</span></button>
+                        <button class="btn btn--text" id="btn-quitar-foto"><span class="material-icons">delete_outline</span><span class="btn__label">Quitar foto</span></button>`
+                    : html`<button class="btn btn--primary" id="btn-foto"><span class="material-icons">add_a_photo</span><span class="btn__label">Agregar foto</span></button>`)}
                 </div>
             </div>
             <div class="card__body ficha-datos">
@@ -160,7 +173,57 @@ export async function init() {
         pintar(cont, e, acudientes);
     };
 
+    const ponerFoto = (url) => { e.fotoPerfil = url; estudiante = e; pintar(cont, e, acudientes); };
+
+    /** "Agregar foto" / "Cambiar foto": de dónde sale. */
+    const elegirFoto = async () => {
+        let pagina = null;
+        try { pagina = await Casos.gestionarFotoPerfil.fotosDeGaleria(e.id); } catch { /* sin galería: sólo subir */ }
+        const cuantas = pagina?.fotos?.length ?? 0;
+        const { valor, datos } = await abrirDialogo({
+            titulo: tituloOpciones(e),
+            cuerpo: html`
+                <label class="opcion">
+                    <input type="file" accept="image/*" data-valor="archivo" hidden />
+                    <span class="material-icons">photo_camera</span>
+                    <span><b>Tomar o subir una foto</b><small>Con la cámara del celular o un archivo del computador</small></span>
+                </label>
+                <button class="opcion" data-valor="galeria"${crudo(cuantas ? '' : ' disabled')}>
+                    <span class="material-icons">photo_library</span>
+                    <span><b>Elegir de sus fotos</b><small>${textoOpcionGaleria(e, cuantas, pagina?.hayMas)}</small></span>
+                </button>`,
+            botones: [{ texto: 'Cancelar', valor: null }],
+            leer: (el) => el.querySelector('input[type=file]')?.files?.[0] ?? null,
+        });
+        if (valor === 'galeria') { navegar('elegir-foto-perfil', { estudiante: e }); return; }
+        if (valor !== 'archivo' || !datos) return;
+        const problema = problemaConArchivo(datos);
+        if (problema) { avisoError(problema); return; }
+        const previa = URL.createObjectURL(datos);
+        const { valor: si } = await abrirDialogo({
+            titulo: tituloConfirmar(e),
+            cuerpo: html`<div class="previa-foto"><img src="${previa}" alt="" /></div><p>${TEXTO_CONFIRMAR}</p>`,
+            botones: [{ texto: 'Elegir otra', valor: null }, { texto: 'Sí, usar', valor: 'si' }],
+        });
+        if (si !== 'si') { URL.revokeObjectURL(previa); return; }
+        aviso('Subiendo la foto…');
+        try {
+            ponerFoto(await Casos.gestionarFotoPerfil.subir(e.id, datos));
+            avisoExito(`Foto de ${e.nombres} guardada.`);
+        } catch (err) { avisoError(err.message); }
+        URL.revokeObjectURL(previa);
+    };
+
     cont.addEventListener('click', async (ev) => {
+        if (ev.target.closest('#btn-foto')) { await elegirFoto(); return; }
+        if (ev.target.closest('#btn-quitar-foto')) {
+            if (!await confirmar({ ...confirmacionQuitarFoto(e), aceptar: 'Sí, quitar', peligro: true })) return;
+            try {
+                ponerFoto(await Casos.gestionarFotoPerfil.quitar(e.id));
+                avisoExito(`Se quitó la foto de ${e.nombres}.`);
+            } catch (err) { avisoError(err.message); }
+            return;
+        }
         const q = ev.target.closest('[data-quitar-grupo]');
         if (q) {
             const g = susGrupos.find(x => String(x.id) === q.dataset.quitarGrupo);

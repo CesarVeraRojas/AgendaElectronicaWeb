@@ -8,8 +8,9 @@
  */
 import { Casos }               from '../../core/container.js';
 import { navegar, EstadoRuta } from '../router/index.js';
-import { ordenarNinos, filtrarNinos, iniciales, colorDeNino } from '../../domain/entities/Directorio.js';
+import { ordenarNinos, filtrarNinos } from '../../domain/entities/Directorio.js';
 import { textoGruposDe, estaEnGrupo, textoBotonAgregar, textoAgregados } from '../../domain/entities/GruposDelNino.js';
+import { avatarNino } from '../components/avatarNino.js';
 import { html, crudo }         from '../components/html.js';
 import { topBar, spinner, estadoVacio, bloqueError } from '../components/ui.js';
 import { avisoExito, avisoError } from '../components/avisos.js';
@@ -59,7 +60,7 @@ function pintarLista() {
         return html`
             <label class="check-nino${crudo(ya ? ' check-nino--ya' : '')}">
                 <input type="checkbox" value="${n.id}"${crudo(ya ? ' checked disabled' : (marcados.has(String(n.id)) ? ' checked' : ''))} />
-                <span class="nino__avatar" style="background:${colorDeNino(n.id)}">${iniciales(n)}</span>
+                ${crudo(avatarNino(n))}
                 <span class="nino__datos">
                     <span class="nino__nombre">${n.nombres} ${n.apellidos}</span>
                     <span class="nino__sub">${ya ? `Ya está en ${grupo.nombre}` : textoGruposDe(suyos)}</span>

@@ -10,6 +10,11 @@
  *       leer: (el) => … // lo que haya que leer del diálogo antes de cerrarlo
  *   });
  *   // r = { valor, datos } — datos es lo que devolvió leer(el) (o undefined)
+ *
+ * En `cuerpo` también puede haber opciones: `<button data-valor="x">` cierra con
+ * 'x'; `<label><input type="file" data-valor="archivo" hidden>…</label>` abre el
+ * selector de archivos (la cámara en el celular, también en iPhone, porque el
+ * toque es directo) y cierra con 'archivo' cuando se elige uno: léalo en `leer`.
  */
 import { html, crudo } from './html.js';
 
@@ -37,7 +42,16 @@ export function abrirDialogo({ titulo, parrafos = [], cuerpo = '', botones = [],
         velo.addEventListener('click', (e) => {
             if (e.target === velo) { cerrar(null); return; }
             const b = e.target.closest('[data-boton]');
-            if (b) cerrar(botones[Number(b.dataset.boton)].valor ?? null);
+            if (b) { cerrar(botones[Number(b.dataset.boton)].valor ?? null); return; }
+            // Opciones dentro del cuerpo (2026-12-11): un botón con data-valor
+            // cierra con ese valor. Un <input type=file data-valor> NO cierra al
+            // tocarlo (abre el selector); cierra cuando se elige el archivo.
+            const v = e.target.closest('[data-valor]');
+            if (v && v.tagName !== 'INPUT' && !v.disabled) cerrar(v.dataset.valor);
+        });
+        velo.addEventListener('change', (e) => {
+            const f = e.target;
+            if (f.matches?.('input[type=file][data-valor]') && f.files?.length) cerrar(f.dataset.valor);
         });
         document.addEventListener('keydown', alTeclear);
         document.body.appendChild(velo);

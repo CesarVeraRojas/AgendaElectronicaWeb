@@ -12,9 +12,10 @@
  */
 import { Casos }      from '../../core/container.js';
 import { navegar }    from '../router/index.js';
-import { filtrarNinos, iniciales, colorDeNino, textoEdadCorta, textoResumenGrupo,
+import { filtrarNinos, textoEdadCorta, textoResumenGrupo,
          TEXTO_ELIJA_GRUPO, TEXTO_GRUPO_VACIO, TEXTO_SIN_COINCIDENCIAS } from '../../domain/entities/Directorio.js';
 import { textoTambienEn, confirmacionQuitar, avisoUltimoGrupo, puedeQuitarse } from '../../domain/entities/GruposDelNino.js';
+import { avatarNino } from '../components/avatarNino.js';
 import { html, crudo } from '../components/html.js';
 import { confirmar, informar } from '../components/dialogo.js';
 import { avisoExito, avisoError } from '../components/avisos.js';
@@ -67,7 +68,7 @@ function pintarLista() {
                 return html`
                 <div class="nino-fila">
                     <button class="nino" data-id="${n.id}">
-                        <span class="nino__avatar" style="background:${colorDeNino(n.id)}">${iniciales(n)}</span>
+                        ${crudo(avatarNino(n))}
                         <span class="nino__datos">
                             <span class="nino__nombre">${n.nombres} ${n.apellidos}</span>
                             <span class="nino__sub">${textoEdadCorta(n.fechaNacimiento, hoy) || 'Sin fecha de nacimiento'}${crudo(tambien

@@ -13,4 +13,9 @@ export class DirectorioRepository {
     /** Agrega UN niño a uno o varios grupos. */
     agregarAGrupos(estudianteId, grupoIds) { noImplementado('DirectorioRepository', 'agregarAGrupos'); }
     quitarDeGrupo(estudianteId, grupoId)   { noImplementado('DirectorioRepository', 'quitarDeGrupo'); }
+
+    // ── Foto de perfil (2026-12-11): cada uno devuelve la URL nueva o null ──
+    subirFotoPerfil(estudianteId, archivo)      { noImplementado('DirectorioRepository', 'subirFotoPerfil'); }
+    usarFotoDeGaleria(estudianteId, fotoId)     { noImplementado('DirectorioRepository', 'usarFotoDeGaleria'); }
+    quitarFotoPerfil(estudianteId)              { noImplementado('DirectorioRepository', 'quitarFotoPerfil'); }
 }

@@ -26,6 +26,18 @@ import { Cuenta } from '../../domain/entities/Cuenta.js';
 import { Evento, CalendarioDeEventos } from '../../domain/entities/Evento.js';
 import { ActividadAgenda, MiAgenda } from '../../domain/entities/MiAgenda.js';
 import { AcudienteDirectorio } from '../../domain/entities/Directorio.js';
+import { Config } from '../../core/config.js';
+
+/**
+ * Ruta de un archivo del servidor → URL completa (2026-12-11). La foto de perfil
+ * llega relativa (uploads/fotos_perfil/…), como se guarda en la base de datos.
+ */
+export function urlDeArchivo(ruta, base = Config.BASE_URL) {
+    const r = String(ruta ?? '').trim();
+    if (!r) return null;
+    if (/^https?:\/\//i.test(r)) return r;
+    return base.replace(/\/+$/, '') + '/' + r.replace(/^\/+/, '');
+}
 
 /** Algunos endpoints devuelven listas, otros {data:[...]}; normaliza a array. */
 export function comoLista(json) {
@@ -77,6 +89,7 @@ export function aEstudiante(j) {
         direccion:       j.direccion ?? null,
         telefono:        j.telefono ?? null,
         email:           j.email ?? null,
+        fotoPerfil:      urlDeArchivo(j.foto_perfil),
     });
 }
 

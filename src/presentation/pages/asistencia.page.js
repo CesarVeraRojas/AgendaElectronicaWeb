@@ -1,10 +1,12 @@
 /**
  * asistencia.page.js — Toma de asistencia por grupo y fecha.
+ * Cada niño con su foto de perfil, o sus iniciales (2026-12-11).
  * Espejo de: AsistenciaScreen.kt + AsistenciaViewModel.kt
  *
  * Todos los estudiantes arrancan en ASISTIO, igual que en Android, y al
  * guardar se envía uno por uno (el backend expone un endpoint por estudiante).
  */
+import { avatarNino } from '../components/avatarNino.js';
 import { Casos }            from '../../core/container.js';
 import { ETIQUETAS_ASISTENCIA, EstadoAsistencia } from '../../domain/entities/Asistencia.js';
 import { html, esc, crudo } from '../components/html.js';
@@ -45,15 +47,18 @@ function pintarEstudiantes() {
     }
 
     cont.innerHTML = listaAsistencia.map((item, i) => html`
-        <article class="card att-card">
-            <p class="att-card__name">${item.estudiante.nombreCompleto}</p>
-            <div class="att-card__states">
-                ${crudo(ETIQUETAS_ASISTENCIA.map(op => `
-                    <label class="choice" for="est-${i}-${esc(op.valor)}">
-                        <input type="radio" id="est-${i}-${esc(op.valor)}" name="estado-${i}"
-                               value="${esc(op.valor)}" ${item.estado === op.valor ? 'checked' : ''} />
-                        <span>${esc(op.etiqueta)}</span>
-                    </label>`).join(''))}
+        <article class="card att-card att-card--foto">
+            ${crudo(avatarNino(item.estudiante, 'nino__avatar--lista'))}
+            <div class="att-card__cuerpo">
+                <p class="att-card__name">${item.estudiante.nombreCompleto}</p>
+                <div class="att-card__states">
+                    ${crudo(ETIQUETAS_ASISTENCIA.map(op => `
+                        <label class="choice" for="est-${i}-${esc(op.valor)}">
+                            <input type="radio" id="est-${i}-${esc(op.valor)}" name="estado-${i}"
+                                   value="${esc(op.valor)}" ${item.estado === op.valor ? 'checked' : ''} />
+                            <span>${esc(op.etiqueta)}</span>
+                        </label>`).join(''))}
+                </div>
             </div>
         </article>`).join('');
 

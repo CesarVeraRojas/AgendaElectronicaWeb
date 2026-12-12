@@ -624,3 +624,47 @@ body {
 .chip-grupo__quitar:hover { background: #fff; color: #B3261E; }
 .chip-grupo__quitar .material-icons { font-size: 18px; }
 .grupos-nino__agregar { align-self: flex-start; margin-top: var(--sp-sm); }
+
+/* ── Foto de perfil del niño (2026-12-11) ─────────────────── */
+img.nino__avatar--foto { object-fit: cover; background: var(--surface-variant); }
+.nino__avatar--perfil { width: 112px; height: 112px; font-size: 40px; }
+.nino__avatar--lista { width: 52px; height: 52px; font-size: 18px; }
+.nino__avatar--selector { width: 58px; height: 58px; font-size: 20px; }
+.ficha-cab--foto { flex-direction: column; text-align: center; gap: 10px; padding-top: 22px; }
+.foto-acciones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.foto-acciones .btn { padding: 8px 14px; font-size: 14px; }
+.opcion { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; margin-bottom: 8px; border: 0;
+          border-radius: 14px; background: var(--surface-variant); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.opcion:hover:not([disabled]) { background: var(--primary-container); }
+.opcion[disabled] { opacity: .55; cursor: default; }
+.opcion .material-icons { font-size: 28px; color: var(--primary-dark); flex: none; }
+.opcion b { display: block; font-size: 16px; }
+.opcion small { color: var(--on-surface-variant); font-size: 13px; }
+.previa-foto { width: 220px; height: 220px; max-width: 70vw; max-height: 70vw; border-radius: 50%; overflow: hidden;
+               margin: 8px auto 14px; box-shadow: 0 0 0 6px var(--primary-container); }
+.previa-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria-perfil { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: var(--sp-md); }
+.galeria-perfil__foto { aspect-ratio: 1; border: 0; padding: 0; border-radius: 10px; overflow: hidden; position: relative;
+                        cursor: pointer; background: var(--surface-variant); }
+.galeria-perfil__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.galeria-perfil__foto--sel { outline: 4px solid var(--primary-dark); outline-offset: -4px; }
+.galeria-perfil__foto--sel::after { content: 'check_circle'; font-family: 'Material Icons'; position: absolute; top: 6px; right: 6px;
+                                    font-size: 26px; color: #fff; background: var(--primary-dark); border-radius: 50%; }
+@media (min-width: 700px) { .galeria-perfil { grid-template-columns: repeat(5, 1fr); } }
+.att-card--foto { display: flex; gap: 14px; align-items: center; }
+.att-card--foto .att-card__cuerpo { flex: 1; min-width: 0; }
+.selector-ninos { margin-top: var(--sp-sm); }
+.selector-ninos[hidden] { display: none; }
+.selector-ninos__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px 6px; margin-top: 6px; }
+.selector-ninos__nino { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px;
+                        font: inherit; font-size: 12px; color: var(--on-surface); padding: 6px 2px; border-radius: 12px;
+                        cursor: pointer; position: relative; }
+.selector-ninos__nino span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-ninos__nino:hover { background: var(--surface-variant); }
+.selector-ninos__nino--sel, .selector-ninos__nino--sel:hover { background: var(--primary-container); font-weight: 600; }
+.selector-ninos__nino--sel .nino__avatar { box-shadow: 0 0 0 3px var(--primary-dark); }
+.selector-ninos__nino--hecho::after { content: 'check_circle'; font-family: 'Material Icons'; position: absolute; top: 2px;
+                                      right: calc(50% - 34px); font-size: 20px; color: #2E7D32; background: #fff; border-radius: 50%; line-height: 1; }
+.selector-ninos__leyenda { font-size: 12px; color: var(--on-surface-variant); margin: 8px 0 0; display: flex; align-items: center; gap: 4px; }
+.selector-ninos__leyenda .material-icons { font-size: 16px; color: #2E7D32; }
+.selector-ninos__vacio { color: var(--on-surface-variant); font-size: 14px; margin: 4px 0 0; }

@@ -39,4 +39,9 @@ export class AgendaDiariaRepositoryImpl extends AgendaDiariaRepository {
     async listarPorRango(estudianteId, desde, hasta) {
         return aSemanaDeAgenda(await this.api.getAgendaDiariaPorRango(estudianteId, desde, hasta));
     }
+
+    async idsConAgenda(grupoId, fecha) {
+        const json = await this.api.getAgendasDelDia(grupoId, fecha);
+        return (Array.isArray(json?.estudiante_ids) ? json.estudiante_ids : []).map(Number);
+    }
 }

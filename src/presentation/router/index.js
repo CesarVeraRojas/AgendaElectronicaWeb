@@ -46,6 +46,7 @@ const RUTAS = {
     'directorio':                () => import('../pages/directorio.page.js'),
     'ficha-estudiante':          () => import('../pages/ficha-estudiante.page.js'),
     'agregar-ninos-grupo':       () => import('../pages/agregar-ninos-grupo.page.js'),
+    'elegir-foto-perfil':        () => import('../pages/elegir-foto-perfil.page.js'),
     'alta-jardin':               () => import('../pages/alta-jardin.page.js'),
     'editar-jardin':             () => import('../pages/editar-jardin.page.js'),
     'usuarios':                  () => import('../pages/usuarios.page.js'),

@@ -153,6 +153,22 @@ export class AgendaApiDataSource {
     // ── Niño en varios grupos (2026-12-11) ───────────────────────
     /** Con id: {grupos:[{id,nombre_grupo}]}. Sin id: {pertenencias:[{estudiante_id,grupo_id,nombre_grupo}]} del jardín. */
     getGruposDeEstudiante(estudianteId = null) { return this.http.get('grupos_de_estudiante.php', { estudiante_id: estudianteId }); }
+    // ── Foto de perfil del niño (2026-12-11) — sólo director ─────
+    subirFotoPerfil(estudianteId, archivo) {
+        const fd = new FormData();
+        fd.append('estudiante_id', estudianteId);
+        fd.append('foto', archivo, archivo.name || 'foto.jpg');
+        return this.http.postMultipart('foto_perfil_estudiante.php', fd);
+    }
+    usarFotoDeGaleriaComoPerfil(estudianteId, fotoId) {
+        return this.http.post('foto_perfil_estudiante.php', { estudiante_id: estudianteId, foto_id: fotoId });
+    }
+    quitarFotoPerfil(estudianteId) {
+        return this.http.post('foto_perfil_estudiante.php', { estudiante_id: estudianteId, quitar: 1 });
+    }
+    /** Qué niños del grupo ya tienen la agenda de ese día: {estudiante_ids:[…]}. */
+    getAgendasDelDia(grupoId, fecha)    { return this.http.get('agendas_del_dia.php', { grupo_id: grupoId, fecha }); }
+
     /** Lo saca de un grupo; 409 si es su único grupo. */
     quitarEstudianteDeGrupo(estudianteId, grupoId) {
         return this.http.post('quitar_estudiante_grupo.php', { estudiante_id: estudianteId, grupo_id: grupoId });

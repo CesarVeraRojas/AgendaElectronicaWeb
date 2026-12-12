@@ -6,6 +6,7 @@ export class Estudiante {
         id, nombres, apellidos, colegioId = null,
         tipoDocumento = null, documento = null, fechaNacimiento = null,
         genero = null, direccion = null, telefono = null, email = null,
+        fotoPerfil = null,   // URL completa de la foto de perfil (2026-12-11) o null
     }) {
         this.id              = id;
         this.nombres         = nombres;
@@ -18,6 +19,7 @@ export class Estudiante {
         this.direccion       = direccion;
         this.telefono        = telefono;
         this.email           = email;
+        this.fotoPerfil      = fotoPerfil;
     }
 
     /** Espejo de EstudianteAsistencia.nombreCompleto */

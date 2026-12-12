@@ -6,6 +6,8 @@
  * escriben aquí: vienen de domain/entities/AgendaDiaria.js, para que web y
  * Android guarden exactamente los mismos textos en la base de datos.
  */
+import { avatarNino } from '../components/avatarNino.js';
+import { nombresCortos, TEXTO_YA_TIENE_AGENDA } from '../../domain/entities/FotoPerfil.js';
 import { Casos }            from '../../core/container.js';
 import {
     OPCIONES_ALIMENTACION, OPCIONES_SI_NO, OPCIONES_ESTADO_ANIMO,
@@ -26,6 +28,7 @@ export function render() {
                         ${campoSelect({ id: 'grupo',      etiqueta: 'Grupo',      opciones: [], placeholder: 'Cargando…', deshabilitado: true })}
                         ${campoSelect({ id: 'estudiante', etiqueta: 'Estudiante', opciones: [], placeholder: 'Seleccione un grupo primero', deshabilitado: true })}
                     </div>
+                    <div id="selector-ninos" class="selector-ninos" hidden></div>
                     ${campoTexto({ id: 'fecha', etiqueta: 'Fecha del día', tipo: 'date', valor: hoyIso() })}`))}
 
                 ${crudo(seccion('ALIMENTACIÓN', `
@@ -66,13 +69,55 @@ const radioMarcado = (nombre) =>
 const casillasMarcadas = (nombre) =>
     [...document.querySelectorAll(`input[name="${nombre}"]:checked`)].map(c => c.value);
 
+/**
+ * Selector con fotos (2026-12-11): se elige al niño tocando su foto, y una ✓
+ * verde marca a los que ya tienen la agenda de la fecha elegida. La lista
+ * desplegable sigue en la página, oculta: es la que guarda la elección, así
+ * el resto de la pantalla no cambia.
+ */
+let ninosDelGrupo = [];
+let conAgenda = new Set();
+
+function pintarSelector(selEstudiante) {
+    const cont = document.getElementById('selector-ninos');
+    const grupoElegido = Boolean(document.getElementById('grupo')?.value);
+    cont.hidden = !grupoElegido;
+    if (!ninosDelGrupo.length) {
+        cont.innerHTML = grupoElegido ? '<p class="selector-ninos__vacio">No hay estudiantes en este grupo.</p>' : '';
+        return;
+    }
+    const cortos = nombresCortos(ninosDelGrupo);
+    cont.innerHTML = html`
+        <label class="field__label">Toque al niño</label>
+        <div class="selector-ninos__grilla">${crudo(ninosDelGrupo.map(n => {
+            const sel = String(n.id) === String(selEstudiante.value);
+            const hecho = conAgenda.has(Number(n.id));
+            return html`
+                <button type="button" class="selector-ninos__nino${crudo(sel ? ' selector-ninos__nino--sel' : '')}${crudo(hecho ? ' selector-ninos__nino--hecho' : '')}"
+                        data-nino="${n.id}" aria-pressed="${sel ? 'true' : 'false'}"
+                        aria-label="${n.nombreCompleto}${hecho ? ', ' + TEXTO_YA_TIENE_AGENDA : ''}">
+                    ${crudo(avatarNino(n, 'nino__avatar--selector'))}
+                    <span>${cortos.get(String(n.id))}</span>
+                </button>`;
+        }).join(''))}</div>
+        ${crudo(conAgenda.size ? html`<p class="selector-ninos__leyenda"><span class="material-icons">check_circle</span>${TEXTO_YA_TIENE_AGENDA}</p>` : '')}`;
+}
+
 export async function init() {
     const sesion        = Casos.obtenerSesion.ejecutar();
     const selGrupo      = document.getElementById('grupo');
     const selEstudiante = document.getElementById('estudiante');
     const btn           = document.getElementById('btn-guardar');
+    const fecha         = document.getElementById('fecha');
+    ninosDelGrupo = [];
+    conAgenda = new Set();
+    selEstudiante.closest('.field').style.display = 'none';
 
     const refrescarBoton = () => { btn.disabled = !selEstudiante.value; };
+    const refrescarChulos = async () => {
+        conAgenda = await Casos.consultarAgendasDelDia.ejecutar(selGrupo.value, fecha.value);
+        pintarSelector(selEstudiante);
+    };
 
     try {
         const grupos = await Casos.obtenerGruposDelUsuario.ejecutar(sesion);
@@ -88,6 +133,10 @@ export async function init() {
         selEstudiante.disabled = true;
         refrescarBoton();
 
+        ninosDelGrupo = [];
+        conAgenda = new Set();
+        pintarSelector(selEstudiante);
+        if (selGrupo.value) document.getElementById('selector-ninos').innerHTML = '<p class="selector-ninos__vacio">Cargando niños…</p>';
         if (!selGrupo.value) {
             selEstudiante.innerHTML = `<option value="">Seleccione un grupo primero</option>`;
             return;
@@ -100,6 +149,8 @@ export async function init() {
                   estudiantes.map(e => `<option value="${esc(e.id)}">${esc(e.nombreCompleto)}</option>`).join('')
                 : `<option value="">No hay estudiantes en este grupo</option>`;
             selEstudiante.disabled = !estudiantes.length;
+            ninosDelGrupo = estudiantes;
+            await refrescarChulos();
         } catch (e) {
             selEstudiante.innerHTML = `<option value="">Error al cargar</option>`;
             avisoError(e.message);
@@ -107,6 +158,14 @@ export async function init() {
     });
 
     selEstudiante.addEventListener('change', refrescarBoton);
+    fecha.addEventListener('change', refrescarChulos);
+    document.getElementById('selector-ninos').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-nino]');
+        if (!b) return;
+        selEstudiante.value = b.dataset.nino;
+        selEstudiante.dispatchEvent(new Event('change'));
+        pintarSelector(selEstudiante);
+    });
 
     btn.addEventListener('click', async () => {
         btn.disabled = true;
@@ -130,6 +189,8 @@ export async function init() {
                 },
             });
             avisoExito(msg);
+            conAgenda.add(Number(selEstudiante.value));
+            pintarSelector(selEstudiante);
         } catch (e) {
             avisoError(e.message);
         } finally {
