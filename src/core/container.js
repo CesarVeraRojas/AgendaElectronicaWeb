@@ -38,6 +38,7 @@ import { JardinRepositoryImpl }       from '../data/repositories/JardinRepositor
 import { CuentaRepositoryImpl }       from '../data/repositories/CuentaRepositoryImpl.js';
 import { EventoRepositoryImpl }       from '../data/repositories/EventoRepositoryImpl.js';
 import { MiAgendaRepositoryImpl }     from '../data/repositories/MiAgendaRepositoryImpl.js';
+import { DirectorioRepositoryImpl }   from '../data/repositories/DirectorioRepositoryImpl.js';
 
 // Domain — casos de uso
 import { IniciarSesion }             from '../domain/usecases/IniciarSesion.js';
@@ -91,6 +92,7 @@ import { AdministrarJardines }       from '../domain/usecases/AdministrarJardine
 import { AtenderCuentas }            from '../domain/usecases/AtenderCuentas.js';
 import { AdministrarEventos }        from '../domain/usecases/AdministrarEventos.js';
 import { AdministrarMiAgenda }       from '../domain/usecases/AdministrarMiAgenda.js';
+import { ConsultarDirectorio }       from '../domain/usecases/ConsultarDirectorio.js';
 
 function construir() {
     // ── Fuentes de datos ────────────────────────────────────────
@@ -133,6 +135,7 @@ function construir() {
         cuentaRepository:       new CuentaRepositoryImpl({ apiDataSource }),
         eventoRepository:       new EventoRepositoryImpl({ apiDataSource }),
         miAgendaRepository:     new MiAgendaRepositoryImpl({ apiDataSource }),
+        directorioRepository:   new DirectorioRepositoryImpl({ apiDataSource }),
     };
 
     // ── Casos de uso ────────────────────────────────────────────
@@ -190,6 +193,7 @@ function construir() {
             atenderCuentas:             new AtenderCuentas(repos),
             administrarEventos:         new AdministrarEventos(repos),
             administrarMiAgenda:        new AdministrarMiAgenda(repos),
+            consultarDirectorio:        new ConsultarDirectorio(repos),
         },
     };
 }

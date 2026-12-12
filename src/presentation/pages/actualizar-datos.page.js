@@ -15,6 +15,7 @@ import {
     botonPrimario, botonSecundario, spinner, estadoVacio, bloqueError,
 } from '../components/ui.js';
 import { avisoError, avisoExito } from '../components/avisos.js';
+import { navegar, EstadoRuta } from '../router/index.js';
 
 /**
  * Vocabularios que acepta CADA endpoint, que no son los del formulario de alta.
@@ -133,21 +134,27 @@ const TIPOS = {
 let tipoActual = 'acudiente';
 let registros  = [];
 let original   = null;   // la ficha tal como vino del servidor
+// Desde el directorio (2026-12-11): abrir ya un registro y, al guardar o
+// cancelar, volver a la ficha del niño.
+let pedido     = null;   // { tipo, id }
+let origen     = null;   // ruta a la que se vuelve
 
 export function render() {
-    tipoActual = 'acudiente';
+    pedido     = EstadoRuta.editar && TIPOS[EstadoRuta.editar.tipo] ? EstadoRuta.editar : null;
+    origen     = pedido ? (EstadoRuta.volverA ?? null) : null;
+    tipoActual = pedido ? pedido.tipo : 'acudiente';
     registros  = [];
     original   = null;
 
     return html`
         <div class="page">
-            ${crudo(topBar({ titulo: 'Actualizar Datos', volverA: 'menu' }))}
+            ${crudo(topBar({ titulo: 'Actualizar Datos', volverA: origen ?? 'menu' }))}
             <div class="page-content">
                 ${crudo(seccion('¿Qué desea corregir?', campoSelect({
                     id: 'tipo',
                     etiqueta: 'Tipo de registro',
                     opciones: Object.entries(TIPOS).map(([v, t]) => ({ valor: v, etiqueta: t.etiqueta })),
-                    valor: 'acudiente',
+                    valor: tipoActual,
                     placeholder: null,
                 })))}
 
@@ -174,6 +181,7 @@ export async function init() {
     buscador.addEventListener('input', pintarLista);
 
     await cargarLista();
+    if (pedido) await abrirEditor(String(pedido.id));
 }
 
 async function cargarLista() {
@@ -258,7 +266,7 @@ async function abrirEditor(id) {
             ${crudo(botonSecundario({ id: 'btn-cancelar', texto: 'Cancelar' }))}
         </div>`;
 
-    document.getElementById('btn-cancelar').addEventListener('click', cerrarEditor);
+    document.getElementById('btn-cancelar').addEventListener('click', () => origen ? navegar(origen) : cerrarEditor());
     document.getElementById('btn-guardar').addEventListener('click', guardar);
     editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -276,6 +284,7 @@ async function guardar() {
         // hay algo que enviar; la pantalla sólo recoge valores.
         const mensaje = await cfg.guardar({ original, editado });
         avisoExito(mensaje);
+        if (origen) { navegar(origen); return; }
         cerrarEditor();
         await cargarLista();   // que la lista refleje lo que quedó en el servidor
     } catch (e) {

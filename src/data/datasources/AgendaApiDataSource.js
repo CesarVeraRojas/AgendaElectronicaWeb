@@ -146,6 +146,10 @@ export class AgendaApiDataSource {
     /** Se cancela, no se borra: las familias reciben el aviso. */
     cancelarEvento(eventoId)            { return this.http.post('cancelar_evento.php', { evento_id: eventoId }); }
 
+    // ── Directorio del director (2026-12-11) ────────────────────
+    /** Los acudientes de un niño, con el contacto principal. Director (todo su jardín) y profesional (sus grupos). */
+    getAcudientesDeEstudiante(estudianteId) { return this.http.get('get_parents_by_student.php', { student_id: estudianteId }); }
+
     // ── Mi agenda del director (2026-12-11) ─────────────────────
     /** Sin rango, el servidor da de hoy a 30 días. Sólo director, sólo lo suyo. */
     getMiAgenda(desde = null, hasta = null) { return this.http.get('mi_agenda.php', { desde, hasta }); }

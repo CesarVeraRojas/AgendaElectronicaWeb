@@ -39,6 +39,8 @@ export class ObtenerMenuPorRol {
             opciones.push(new OpcionMenu({ texto: 'Fotos del Colegio',     icono: 'photo_library',  ruta: 'fotos-colegio',             color: 'primary'   }));
             // 2026-12-11: su agenda personal (reuniones, tareas, citas). Sólo la ve él.
             opciones.push(new OpcionMenu({ texto: 'Mi Agenda',             icono: 'today',          ruta: 'mi-agenda',                 color: 'secondary' }));
+            // 2026-12-11: los niños de cada grupo y los datos de sus acudientes.
+            opciones.push(new OpcionMenu({ texto: 'Directorio',            icono: 'contacts',       ruta: 'directorio',                color: 'tertiary'  }));
         }
 
         if (rol === Rol.PROFESIONAL || rol === Rol.DIRECTOR) {

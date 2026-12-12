@@ -36,7 +36,7 @@ const dir  = new Sesion({ userType: Rol.DIRECTOR,    userId: 1, colegioId: 1, no
 const prof = new Sesion({ userType: Rol.PROFESIONAL, userId: 2, colegioId: 1, nombres: 'Luis' });
 const pad  = new Sesion({ userType: Rol.PADRE,       userId: 3, colegioId: null, nombres: 'Eva' });
 
-check('director → 15 opciones (8 admin + 4 prof + eventos + circulares + mensajes)', menu.ejecutar(dir).length === 15, `= ${menu.ejecutar(dir).length}`);
+check('director → 16 opciones (9 admin + 4 prof + eventos + circulares + mensajes)', menu.ejecutar(dir).length === 16, `= ${menu.ejecutar(dir).length}`);
 check('sólo el director ve Fotos del Colegio (BL-61)',
     menu.ejecutar(dir).some(o => o.ruta === 'fotos-colegio') &&
     !menu.ejecutar(prof).some(o => o.ruta === 'fotos-colegio') &&

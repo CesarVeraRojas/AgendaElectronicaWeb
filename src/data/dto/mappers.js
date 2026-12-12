@@ -25,6 +25,7 @@ import { Jardin } from '../../domain/entities/Jardin.js';
 import { Cuenta } from '../../domain/entities/Cuenta.js';
 import { Evento, CalendarioDeEventos } from '../../domain/entities/Evento.js';
 import { ActividadAgenda, MiAgenda } from '../../domain/entities/MiAgenda.js';
+import { AcudienteDirectorio } from '../../domain/entities/Directorio.js';
 
 /** Algunos endpoints devuelven listas, otros {data:[...]}; normaliza a array. */
 export function comoLista(json) {
@@ -636,5 +637,24 @@ export function aMiAgenda(json) {
         categorias:  (Array.isArray(json?.categorias) ? json.categorias : []).map(c => ({ clave: c.clave, nombre: c.nombre, color: c.color ?? 'gris' })),
         actividades: (Array.isArray(json?.actividades) ? json.actividades : []).map(aActividadAgenda),
         eventos:     (Array.isArray(json?.eventos) ? json.eventos : []).map(aEvento),
+    });
+}
+
+/** Un acudiente de get_parents_by_student.php (directorio, 2026-12-11). */
+export function aAcudienteDirectorio(j) {
+    return new AcudienteDirectorio({
+        id:            Number(j?.id),
+        nombres:       j?.nombres ?? '',
+        apellidos:     j?.apellidos ?? '',
+        parentesco:    j?.parentesco ?? null,
+        tipoDocumento: j?.tipo_documento ?? null,
+        documento:     j?.documento ?? null,
+        telefono:      j?.telefono ?? null,
+        email:         j?.email ?? null,
+        direccion:     j?.direccion ?? null,
+        esPrincipal:   Number(j?.is_primary_contact ?? 0) === 1,
+        // Sin la migración de soporte (2026-11-20) no viene: se toma como activa.
+        activo:        j?.activo === undefined || j?.activo === null ? true : Number(j.activo) === 1,
+        ultimoIngreso: j?.ultimo_ingreso ?? null,
     });
 }
