@@ -182,6 +182,8 @@ export function aAgendaDiaria(j) {
         enLaClase:                    j.en_la_clase ?? null,
         rolSocial:                    j.rol_social ?? null,
         comentariosDelDia:            j.comentarios_del_dia ?? null,
+        autorNombre:                  j.autor_nombre ?? null,
+        guardadaEn:                   j.guardada_en ?? null,
     });
 }
 
@@ -680,4 +682,17 @@ export function aAcudienteDirectorio(j) {
         activo:        j?.activo === undefined || j?.activo === null ? true : Number(j.activo) === 1,
         ultimoIngreso: j?.ultimo_ingreso ?? null,
     });
+}
+
+/**
+ * asistencia_del_dia.php (2026-12-12) → {registros:[{estudianteId, estado}],
+ * guardada:{en, por}|null}.
+ */
+export function aAsistenciaDelDia(json) {
+    const registros = (Array.isArray(json?.registros) ? json.registros : []).map(r => ({
+        estudianteId: Number(r.estudiante_id),
+        estado:       String(r.estado ?? '').toUpperCase(),
+    }));
+    const g = json?.guardada;
+    return { registros, guardada: g ? { en: g.en ?? null, por: g.por ?? null } : null };
 }

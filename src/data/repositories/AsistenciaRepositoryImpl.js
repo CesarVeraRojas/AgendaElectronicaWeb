@@ -1,5 +1,5 @@
 import { AsistenciaRepository } from '../../domain/repositories/AsistenciaRepository.js';
-import { comoLista, aAsistenciaDeHijo } from '../dto/mappers.js';
+import { comoLista, aAsistenciaDeHijo, aAsistenciaDelDia } from '../dto/mappers.js';
 
 export class AsistenciaRepositoryImpl extends AsistenciaRepository {
     constructor({ apiDataSource }) {
@@ -18,5 +18,9 @@ export class AsistenciaRepositoryImpl extends AsistenciaRepository {
 
     async listarPorHijo(estudianteId, desde, hasta) {
         return comoLista(await this.api.getAsistenciasPorHijo(estudianteId, desde, hasta)).map(aAsistenciaDeHijo);
+    }
+
+    async delDia(grupoId, fecha) {
+        return aAsistenciaDelDia(await this.api.getAsistenciaDelDia(grupoId, fecha));
     }
 }

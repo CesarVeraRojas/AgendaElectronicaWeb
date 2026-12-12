@@ -64,6 +64,8 @@ export class AgendaApiDataSource {
 
     // ── Asistencia ──────────────────────────────────────────────
     crearAsistencia(asistencia)         { return this.http.post('crear_asistencia.php', asistencia); }
+    /** Lo registrado de un grupo en un día, con quién y cuándo (2026-12-12). */
+    getAsistenciaDelDia(grupoId, fecha) { return this.http.get('asistencia_del_dia.php', { grupo_id: grupoId, fecha }); }
     /** Consulta del rol padre. listar_asistencias.php sólo admite profesional y director. */
     getAsistenciasPorHijo(estId, desde, hasta) {
         return this.http.get('get_asistencias_por_hijo.php', { estudiante_id: estId, desde, hasta });

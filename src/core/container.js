@@ -96,6 +96,7 @@ import { ConsultarDirectorio }       from '../domain/usecases/ConsultarDirectori
 import { GestionarGruposDelNino }    from '../domain/usecases/GestionarGruposDelNino.js';
 import { GestionarFotoPerfil }       from '../domain/usecases/GestionarFotoPerfil.js';
 import { ConsultarAgendasDelDia }    from '../domain/usecases/ConsultarAgendasDelDia.js';
+import { AbrirRegistroDelDia }       from '../domain/usecases/AbrirRegistroDelDia.js';
 
 function construir() {
     // ── Fuentes de datos ────────────────────────────────────────
@@ -200,6 +201,7 @@ function construir() {
             gestionarGruposDelNino:     new GestionarGruposDelNino(repos),
             gestionarFotoPerfil:        new GestionarFotoPerfil(repos),
             consultarAgendasDelDia:     new ConsultarAgendasDelDia(repos),
+            abrirRegistroDelDia:        new AbrirRegistroDelDia(repos),
         },
     };
 }

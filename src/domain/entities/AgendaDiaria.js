@@ -38,6 +38,7 @@ export class AgendaDiaria {
         controlEsfinteresCambioPanal = null,
         estadoAnimo = [], desarrolloCompetencias = null,
         enLaClase = null, rolSocial = null, comentariosDelDia = null,
+        autorNombre = null, guardadaEn = null,   // quién y cuándo (2026-12-12); sólo al leer
     }) {
         this.estudianteId                 = estudianteId;
         this.profesionalId                = profesionalId;
@@ -53,6 +54,8 @@ export class AgendaDiaria {
         this.enLaClase                    = enLaClase;
         this.rolSocial                    = rolSocial;
         this.comentariosDelDia            = comentariosDelDia;
+        this.autorNombre                  = autorNombre;
+        this.guardadaEn                   = guardadaEn;
     }
 
     /** True si el profesional no registró absolutamente nada ese día. */
