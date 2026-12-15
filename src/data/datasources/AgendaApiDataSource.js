@@ -197,6 +197,9 @@ export class AgendaApiDataSource {
     altaJardin(cuerpo)                  { return this.http.post('soporte_alta_jardin.php', cuerpo); }
     /** Jardín y sus directores, todo o nada (2026-11-20). */
     editarJardin(cuerpo)                { return this.http.post('soporte_editar_jardin.php', cuerpo); }
+    /** Activar, poner en prueba, suspender o guardar la nota interna (2026-12-15). */
+    estadoJardin(cuerpo)                { return this.http.post('soporte_estado_jardin.php', cuerpo); }
+    getUsoJardin(id)                    { return this.http.get('soporte_uso_jardin.php', { id }); }
     /** Directores, profesionales y acudientes de todos los jardines. */
     buscarCuentas(q)                    { return this.http.get('soporte_usuarios.php', { q }); }
     /** La contraseña temporal la genera el servidor y sólo llega aquí. */

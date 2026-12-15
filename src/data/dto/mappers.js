@@ -588,7 +588,26 @@ export function aJardines(json) {
         familias:      Number(j.familias ?? 0),
         logo:          j.logo ?? null,
         logoEsperado:  j.logo_esperado ?? null,
+        estado:           j.estado ?? 'activo',
+        pruebaInicio:     j.prueba_inicio ?? null,
+        pruebaFin:        j.prueba_fin ?? null,
+        suspendidoEn:     j.suspendido_en ?? null,
+        motivoSuspension: j.motivo_suspension ?? null,
+        nota:             j.nota ?? null,
+        ultimaActividad:  j.ultima_actividad ?? null,
     }));
+}
+
+/** soporte_uso_jardin.php (2026-12-15): sólo cantidades. */
+export function aUsoDeJardin(json) {
+    const u = json?.uso ?? {};
+    const n = (x) => Number(x ?? 0);
+    return {
+        profesionales: n(u.profesionales), profesionalesEntraron: n(u.profesionales_entraron),
+        acudientes: n(u.acudientes), acudientesEntraron: n(u.acudientes_entraron),
+        diasConAgenda: n(u.dias_con_agenda), fotos: n(u.fotos), circulares: n(u.circulares),
+        ultimaActividad: u.ultima_actividad ?? null,
+    };
 }
 
 /** La respuesta de soporte_alta_jardin.php. */

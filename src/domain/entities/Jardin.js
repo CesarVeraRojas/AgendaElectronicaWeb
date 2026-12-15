@@ -19,7 +19,9 @@ export const MIN_CONTRASENA_DIRECTOR = 8;
 
 export class Jardin {
     constructor({ id, nombre, direccion = null, correo = null, creado = null, directores = [],
-                  alumnos = 0, grupos = 0, profesionales = 0, familias = 0, logo = null, logoEsperado = null }) {
+                  alumnos = 0, grupos = 0, profesionales = 0, familias = 0, logo = null, logoEsperado = null,
+                  estado = 'activo', pruebaInicio = null, pruebaFin = null, suspendidoEn = null,
+                  motivoSuspension = null, nota = null, ultimaActividad = null }) {
         this.id            = id;
         this.nombre        = nombre;
         this.direccion     = direccion;
@@ -32,17 +34,21 @@ export class Jardin {
         this.familias      = familias;
         this.logo          = logo;           // "colegio_7.png" o null si aún no tiene
         this.logoEsperado  = logoEsperado;   // con qué nombre subirlo
+        // Pruebas y clientes (2026-12-15): las reglas están en EstadoJardin.js
+        Object.assign(this, { estado, pruebaInicio, pruebaFin, suspendidoEn, motivoSuspension, nota, ultimaActividad });
     }
 }
 
 /** Lo que soporte escribe en el formulario de alta. */
 export class NuevoJardin {
     constructor({ nombre = '', direccion = '', correo = '',
-                  director = { nombres: '', apellidos: '', tipoDocumento: 'CC', documento: '', email: '', telefono: '', password: '' } } = {}) {
+                  director = { nombres: '', apellidos: '', tipoDocumento: 'CC', documento: '', email: '', telefono: '', password: '' },
+                  prueba = null } = {}) {
         this.nombre    = nombre;
         this.direccion = direccion;
         this.correo    = correo;
         this.director  = director;
+        this.prueba    = prueba;   // { inicio, fin } o null si nace como cliente activo
     }
 }
 
