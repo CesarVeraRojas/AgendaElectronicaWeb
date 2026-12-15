@@ -677,3 +677,34 @@ img.nino__avatar--foto { object-fit: cover; background: var(--surface-variant); 
 .aviso-carga--guardada .material-icons { color: #2E7D32; }
 .aviso-carga--nueva { background: var(--surface-variant); color: var(--on-surface-variant); }
 .chip-sin-registrar { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #FFF3E0; color: #E65100; font-size: 12px; font-weight: 600; vertical-align: middle; }
+
+/* ── Matricular hermanos (2026-12-14): Nuevo / Ya registrado en Crear Estudiante ── */
+.selector-acudiente { display: flex; border: 1px solid var(--outline, #79747E); border-radius: 999px; overflow: hidden; margin: 4px 0 10px; }
+.selector-acudiente__op { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px;
+    border: 0; background: var(--surface); color: var(--on-surface); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.selector-acudiente__op + .selector-acudiente__op { border-left: 1px solid var(--outline, #79747E); }
+.selector-acudiente__op .material-icons { font-size: 20px; }
+.selector-acudiente__op--activa { background: #D3E3FD; color: #0B1D3A; }
+.hint--pista { margin-bottom: 10px; line-height: 1.45; }
+.hint--error { color: #B3261E; }
+.acudientes-resultados { display: grid; gap: 10px; margin-top: 10px; }
+.acudiente-tarjeta { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #E0E3E7; border-radius: 16px; background: var(--surface); }
+.acudiente-tarjeta--elegido { border: 2px solid #2E7D32; background: #F1F8F1; align-items: flex-start; }
+.acudiente-tarjeta__avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: #6750A4; color: #fff; font-weight: 700; }
+.acudiente-tarjeta__datos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.acudiente-tarjeta__datos strong { font-size: 16px; color: var(--on-surface); }
+.acudiente-tarjeta__hijos { color: #1B5E20; font-weight: 600; }
+.acudiente-tarjeta__desactivada { color: #8A4B00; font-weight: 600; }
+.acudiente-tarjeta__elegir { flex: none; }
+.acudiente-tarjeta__cambiar { align-self: flex-start; margin-top: 8px; }
+.nota-vinculo { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 12px 14px; border-radius: 12px;
+    background: #E8F5E9; color: #1B5E20; font-size: 14px; line-height: 1.45; }
+.nota-vinculo .material-icons { font-size: 20px; flex: none; }
+.aviso-doc { margin: 2px 0 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; }
+.aviso-doc p { margin: 2px 0 0; }
+.aviso-doc--jardin { background: #FFF3E0; color: #5D3A00; }
+.aviso-doc--jardin b { color: #8A4B00; }
+.aviso-doc__botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.aviso-doc--otro { display: flex; gap: 10px; background: #FDECEA; color: #8C1D18; }
+.aviso-doc--otro .material-icons { color: #B3261E; flex: none; }

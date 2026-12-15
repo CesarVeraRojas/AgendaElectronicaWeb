@@ -1,6 +1,7 @@
 import { EstudianteRepository } from '../../domain/repositories/EstudianteRepository.js';
 import {
     comoLista, aEstudiante, desdeNuevoEstudiante, desdeAcudiente, desdeCambiosEstudiante,
+    aAcudienteDelJardin, desdeMatricula, aResultadoMatricula,
 } from '../dto/mappers.js';
 
 export class EstudianteRepositoryImpl extends EstudianteRepository {
@@ -50,5 +51,31 @@ export class EstudianteRepositoryImpl extends EstudianteRepository {
             estudiante_id: estudianteId,
             grupo_id:      grupoId,
         });
+    }
+
+    /** Matrícula completa, todo o nada (matricular_estudiante.php, 2026-12-14). */
+    async matricular({ estudiante, grupoId, acudientes }) {
+        try {
+            return aResultadoMatricula(await this.api.matricular(desdeMatricula({ estudiante, grupoId, acudientes })));
+        } catch (e) {
+            // 409 "acudiente_ya_registrado": trae al acudiente del jardín, para "Usar su cuenta".
+            if (e?.datos?.acudiente) e.acudiente = aAcudienteDelJardin(e.datos.acudiente);
+            throw e;
+        }
+    }
+
+    /** Los acudientes del jardín, con sus niños y grupos, para matricular un hermano. */
+    async acudientesDelJardin() {
+        const json = await this.api.getAcudientesDelJardin();
+        return (Array.isArray(json?.acudientes) ? json.acudientes : []).map(aAcudienteDelJardin);
+    }
+
+    /** De quién es un documento de acudiente: {estado: 'libre'|'jardin'|'otro_jardin', acudiente?}. */
+    async situacionDocumentoAcudiente(documento) {
+        const json = await this.api.getAcudientesDelJardin(String(documento).trim());
+        return {
+            estado:    json?.estado ?? 'libre',
+            acudiente: json?.acudiente ? aAcudienteDelJardin(json.acudiente) : null,
+        };
     }
 }

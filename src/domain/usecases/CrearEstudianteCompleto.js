@@ -1,21 +1,23 @@
-import { AuthError, ValidationError, ServerError } from '../../core/errors.js';
+import { AuthError, ValidationError } from '../../core/errors.js';
+import { ERROR_MISMO_ACUDIENTE, ERROR_PRIMER_ACUDIENTE } from '../entities/Matricula.js';
 
 /**
- * CrearEstudianteCompleto — Espejo de CrearEstudianteViewModel.crearEstudianteCompleto()
+ * CrearEstudianteCompleto — La matrícula de un niño desde Crear Estudiante.
  *
- * Orquesta 5 llamadas encadenadas al backend. Igual que en Android, se detiene
- * en el primer fallo. Es la lógica de negocio más compleja de la aplicación y
- * por eso vive en el dominio, no en la pantalla.
+ * Desde el 2026-12-14 (matricular hermanos) es UNA sola llamada,
+ * matricular_estudiante.php, que guarda el niño, sus acudientes y su grupo en
+ * una transacción: o queda todo o no queda nada. Antes eran 5 llamadas
+ * encadenadas y, si fallaba un acudiente (por ejemplo, porque ya estaba
+ * registrado: un hermano), el niño quedaba huérfano (BL-12).
  *
- *   1. Crear estudiante        → devuelve estudianteId
- *   2. Crear acudiente 1       → devuelve acudienteId
- *   3. Crear acudiente 2       → opcional, sólo si viene completo
- *   4. Asignar acudientes al estudiante
- *   5. Asignar estudiante al grupo
+ * Cada acudiente es:
+ *   - { padreId }      → uno ya registrado en el jardín (el hermano), o
+ *   - un Acudiente     → uno nuevo, con todos sus datos obligatorios.
+ * El primero es el contacto principal. El segundo es opcional: se manda sólo
+ * si se eligió uno ya registrado o si sus datos vienen completos.
  *
- * ⚠️ Estos pasos NO son transaccionales en el backend actual: si el paso 4 falla,
- * el estudiante y los acudientes ya quedaron creados. Corregirlo requiere una
- * transacción del lado del servidor (queda anotado en BL-12 del backlog).
+ * Android 2.0 sigue con el camino viejo (agregar_padre.php, que ya reutiliza al
+ * acudiente del jardín); Android 3.0 debe pasarse a esta llamada.
  */
 export class CrearEstudianteCompleto {
     constructor({ estudianteRepository }) {
@@ -29,38 +31,25 @@ export class CrearEstudianteCompleto {
         if (!grupoId) {
             throw new ValidationError('Por favor, seleccione un grupo.');
         }
-        if (!acudiente1?.estaCompleto()) {
-            throw new ValidationError('Complete los datos obligatorios (*) del primer acudiente.');
+
+        const elegido = (a) => a?.padreId != null && a.padreId !== '';
+        const cuenta  = (a) => elegido(a) || Boolean(a?.estaCompleto?.());
+
+        if (!cuenta(acudiente1)) {
+            throw new ValidationError(ERROR_PRIMER_ACUDIENTE);
+        }
+        const acudientes = [acudiente1];
+        if (cuenta(acudiente2)) acudientes.push(acudiente2);
+
+        if (acudientes.length === 2 && elegido(acudientes[0]) && elegido(acudientes[1])
+            && String(acudientes[0].padreId) === String(acudientes[1].padreId)) {
+            throw new ValidationError(ERROR_MISMO_ACUDIENTE);
         }
 
-        // Paso 1 — Estudiante
-        const estudianteId = await this.estudianteRepository.crear({
-            ...estudiante,
-            colegioId: sesion.colegioId,
+        return this.estudianteRepository.matricular({
+            estudiante,
+            grupoId,
+            acudientes: acudientes.map(a => (elegido(a) ? { padreId: Number(a.padreId) } : a)),
         });
-        if (!estudianteId) throw new ServerError('El API no devolvió un ID para el estudiante.');
-
-        // Paso 2 — Acudiente 1
-        const acudienteIds = [];
-        const id1 = await this.estudianteRepository.crearAcudiente(acudiente1);
-        if (id1) acudienteIds.push(id1);
-
-        // Paso 3 — Acudiente 2 (sólo si todos sus campos vienen llenos)
-        if (acudiente2?.estaCompleto()) {
-            const id2 = await this.estudianteRepository.crearAcudiente(acudiente2);
-            if (id2) acudienteIds.push(id2);
-        }
-
-        if (acudienteIds.length === 0) {
-            throw new ServerError('El API no devolvió IDs para los acudientes.');
-        }
-
-        // Paso 4 — Vincular acudientes
-        await this.estudianteRepository.asignarAcudientes(estudianteId, acudienteIds);
-
-        // Paso 5 — Vincular grupo
-        await this.estudianteRepository.asignarAGrupo(estudianteId, grupoId);
-
-        return '¡Estudiante creado con éxito!';
     }
 }

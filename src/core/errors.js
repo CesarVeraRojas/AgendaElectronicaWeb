@@ -13,10 +13,12 @@ export class AppError extends Error {
 
 /** El servidor respondió, pero con un fallo de negocio o de validación. */
 export class ServerError extends AppError {
-    constructor(message, status = null) {
+    /** `datos`: el cuerpo de la respuesta, por si trae algo más que el mensaje (p. ej. `codigo`). */
+    constructor(message, status = null, datos = null) {
         super(message);
         this.name = 'ServerError';
         this.status = status;
+        this.datos = datos;
     }
 }
 

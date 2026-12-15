@@ -67,6 +67,7 @@ import { ObtenerObservacionesDeHijo }from '../domain/usecases/ObtenerObservacion
 import { ObtenerAsistenciaDeHijo }   from '../domain/usecases/ObtenerAsistenciaDeHijo.js';
 import { ObtenerFotosDeHijos }       from '../domain/usecases/ObtenerFotosDeHijos.js';
 import { CrearEstudianteCompleto }   from '../domain/usecases/CrearEstudianteCompleto.js';
+import { AcudientesDelJardin }      from '../domain/usecases/AcudientesDelJardin.js';
 import { CrearGrupo }                from '../domain/usecases/CrearGrupo.js';
 import { CrearProfesional }          from '../domain/usecases/CrearProfesional.js';
 import { ObtenerProfesionales }      from '../domain/usecases/ObtenerProfesionales.js';
@@ -172,6 +173,7 @@ function construir() {
             obtenerAsistenciaDeHijo:    new ObtenerAsistenciaDeHijo(repos),
             obtenerFotosDeHijos:        new ObtenerFotosDeHijos(repos),
             crearEstudianteCompleto:    new CrearEstudianteCompleto(repos),
+            acudientesDelJardin:        new AcudientesDelJardin(repos),
             crearGrupo:                 new CrearGrupo(repos),
             crearProfesional:           new CrearProfesional(repos),
             obtenerProfesionales:       new ObtenerProfesionales(repos),

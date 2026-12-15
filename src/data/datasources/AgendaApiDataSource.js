@@ -36,6 +36,12 @@ export class AgendaApiDataSource {
     /** editar_estudiante.php no valida REQUEST_METHOD: acepta POST con cuerpo JSON. */
     actualizarEstudiante(cuerpo)        { return this.http.post('editar_estudiante.php', cuerpo); }
     crearPadre(padre)                   { return this.http.post('agregar_padre.php', padre); }
+    /** Matrícula completa en una transacción: niño + acudientes (nuevos o ya registrados) + grupo (2026-12-14). */
+    matricular(cuerpo)                  { return this.http.post('matricular_estudiante.php', cuerpo); }
+    /** Acudientes con algún niño en el jardín, con sus niños y grupos; o, con documento, de quién es. */
+    getAcudientesDelJardin(documento = null) {
+        return this.http.get('acudientes_del_jardin.php', documento != null ? { documento } : {});
+    }
 
     // ── Acudientes ya registrados ───────────────────────────────
     getPadres()                         { return this.http.get('listar_padres.php'); }

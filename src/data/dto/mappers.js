@@ -314,6 +314,55 @@ export function desdeAcudiente(a) {
     };
 }
 
+/**
+ * Un acudiente del jardín (acudientes_del_jardin.php), para matricular un
+ * hermano (2026-12-14). Sin contraseña: el servidor no la manda.
+ */
+export function aAcudienteDelJardin(a) {
+    return {
+        id:            Number(a?.id),
+        tipoDocumento: a?.tipo_documento ?? '',
+        documento:     a?.documento ?? '',
+        nombres:       a?.nombres ?? '',
+        apellidos:     a?.apellidos ?? '',
+        parentesco:    a?.parentesco ?? '',
+        telefono:      a?.telefono ?? '',
+        email:         a?.email ?? '',
+        activo:        a?.activo !== false,
+        hijos:         (Array.isArray(a?.hijos) ? a.hijos : []).map(h => ({
+            id:     Number(h?.id),
+            nombre: h?.nombre ?? '',
+            grupos: Array.isArray(h?.grupos) ? h.grupos : [],
+        })),
+    };
+}
+
+/** El cuerpo de matricular_estudiante.php. Cada acudiente: {padreId} (ya registrado) o un Acudiente nuevo. */
+export function desdeMatricula({ estudiante, grupoId, acudientes }) {
+    const e = desdeNuevoEstudiante(estudiante);
+    delete e.colegio_id;   // el servidor usa el de la sesión
+    return {
+        estudiante: e,
+        grupo_id:   grupoId,
+        acudientes: acudientes.map(a => (a.padreId != null ? { padre_id: a.padreId } : desdeAcudiente(a))),
+    };
+}
+
+/** La respuesta de matricular_estudiante.php. */
+export function aResultadoMatricula(json) {
+    return {
+        estudianteId: Number(json?.estudiante_id),
+        nombre:       json?.nombre ?? '',
+        grupo:        json?.grupo ? { id: Number(json.grupo.id), nombre: json.grupo.nombre_grupo ?? '' } : null,
+        acudientes:   (Array.isArray(json?.acudientes) ? json.acudientes : []).map(a => ({
+            id:          Number(a?.id),
+            nombre:      a?.nombre ?? '',
+            reutilizado: a?.reutilizado === true,
+            hijos:       Array.isArray(a?.hijos) ? a.hijos : [],
+        })),
+    };
+}
+
 export function desdeProfesional(p) {
     return {
         colegio_id:     p.colegioId,

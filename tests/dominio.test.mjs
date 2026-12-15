@@ -103,20 +103,21 @@ check('una llamada por estudiante',  enviados.length === 2, `= ${enviados.length
 check('estado normalizado a mayúsculas', enviados[1].estado === 'TARDE', `= ${enviados[1].estado}`);
 check('registradoPor = usuario en sesión', enviados[0].registradoPor === 2);
 
-console.log('\n── Crear estudiante: orquestación de 5 pasos ──');
+console.log('\n── Crear estudiante: una sola llamada, todo o nada (2026-12-14) ──');
+// Antes eran 5 llamadas encadenadas y un fallo dejaba al niño huérfano. El
+// detalle (hermanos, ya registrados, errores) está en tests/matricula.test.mjs.
 const pasos = [];
 const repoEst = {
-    async crear(e){ pasos.push('crear-estudiante'); return 99; },
-    async crearAcudiente(a){ pasos.push('crear-acudiente'); return 50 + pasos.length; },
-    async asignarAcudientes(id, ids){ pasos.push(`asignar-acudientes(${ids.length})`); },
-    async asignarAGrupo(id, g){ pasos.push('asignar-grupo'); },
+    async crear(){ pasos.push('crear-estudiante'); return 99; },
+    async crearAcudiente(){ pasos.push('crear-acudiente'); return 50; },
+    async matricular(p){ pasos.push(`matricular(${p.acudientes.length})`); return { estudianteId: 99 }; },
 };
 const ucEst = new CrearEstudianteCompleto({ estudianteRepository: repoEst });
 await ucEst.ejecutar({ sesion: dir, estudiante:{nombres:'N'}, acudiente1: lleno,
                        acudiente2: new Acudiente({...lleno, email:''}), grupoId: 5 });
-check('acudiente 2 incompleto se omite', !pasos.includes('asignar-acudientes(2)'), `pasos=${pasos.join(' → ')}`);
-check('orden correcto de los 5 pasos',
-    pasos.join('|') === 'crear-estudiante|crear-acudiente|asignar-acudientes(1)|asignar-grupo', `= ${pasos.join(' → ')}`);
+check('acudiente 2 incompleto se omite', pasos.join('|') === 'matricular(1)', `pasos=${pasos.join(' → ')}`);
+check('ya no crea el niño ni el acudiente por separado',
+    !pasos.includes('crear-estudiante') && !pasos.includes('crear-acudiente'), `= ${pasos.join(' → ')}`);
 
 console.log('\n── Validación previa del login ──');
 const ucLogin = new IniciarSesion({ authRepository:{ async iniciarSesion(){ throw new Error('no debió llamarse'); } },

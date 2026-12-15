@@ -17,4 +17,10 @@ export class EstudianteRepository {
     asignarAcudientes(estudianteId, acudienteIds) { noImplementado('EstudianteRepository', 'asignarAcudientes'); }
     /** @returns {Promise<void>} */
     asignarAGrupo(estudianteId, grupoId)          { noImplementado('EstudianteRepository', 'asignarAGrupo'); }
+    /** Niño + acudientes ({padreId} o Acudiente nuevo) + grupo, todo o nada. @returns {Promise<object>} resultado */
+    matricular({ estudiante, grupoId, acudientes }) { noImplementado('EstudianteRepository', 'matricular'); }
+    /** @returns {Promise<object[]>} acudientes del jardín con sus niños y grupos */
+    acudientesDelJardin()                         { noImplementado('EstudianteRepository', 'acudientesDelJardin'); }
+    /** @returns {Promise<{estado:string, acudiente:object|null}>} */
+    situacionDocumentoAcudiente(documento)        { noImplementado('EstudianteRepository', 'situacionDocumentoAcudiente'); }
 }

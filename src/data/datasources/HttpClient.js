@@ -60,7 +60,7 @@ export class HttpClient {
 
         if (!res.ok) {
             const mensaje = datos?.message || datos?.error || `Error del servidor (${res.status}).`;
-            throw new ServerError(mensaje, res.status);
+            throw new ServerError(mensaje, res.status, datos);
         }
 
         // El backend devuelve 200 con {success:false} en varios endpoints
