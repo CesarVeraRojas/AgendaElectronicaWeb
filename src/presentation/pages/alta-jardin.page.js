@@ -2,8 +2,8 @@
  * alta-jardin.page.js — Soporte da de alta un jardín con su primer director (BL-74).
  *
  * Al terminar muestra lo que soporte tiene que entregar al director: el correo
- * con que entra, la contraseña inicial (sólo se ve aquí, una vez) y con qué
- * nombre subir el logo del jardín (BL-75).
+ * con que entra y la contraseña inicial (sólo se ve aquí, una vez). El logo se
+ * pone después, desde "Ver jardín".
  *
  * Desde el 2026-12-15 se elige si empieza en prueba (30 días, o los que se
  * digan, desde hoy o desde una fecha futura) o como cliente activo.
@@ -122,7 +122,7 @@ function mostrarResumen(r, password, prueba) {
                 <p class="jardin__dato"><span class="material-icons">key</span>Contraseña inicial: <strong>${password}</strong></p>
                 ${crudo(prueba ? html`<p class="jardin__dato"><span class="material-icons">hourglass_top</span>Su prueba vence el ${fechaCompleta(prueba.fin)}.</p>` : '')}
                 <p class="field__ayuda">La contraseña no se volverá a mostrar. Cópiela ahora.</p>
-                <p class="jardin__dato jardin__dato--aviso"><span class="material-icons">image</span>Logo: súbalo como ${r.logoEsperado} en uploads/logos</p>
+                <p class="jardin__dato jardin__dato--aviso"><span class="material-icons">image</span>El logo se pone desde Ver jardín.</p>
             </div>
         </section>
         ${crudo(botonSecundario({ id: 'btn-volver', texto: 'Volver a los jardines', icono: 'arrow_back', ancho: true }))}`;

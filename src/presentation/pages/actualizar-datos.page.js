@@ -15,6 +15,8 @@ import {
     botonPrimario, botonSecundario, spinner, estadoVacio, bloqueError,
 } from '../components/ui.js';
 import { avisoError, avisoExito } from '../components/avisos.js';
+import { franja } from '../components/estadoJardin.js';
+import { CAMPOS_SOLO_SOPORTE, AVISO_COMPARTIDA } from '../../domain/entities/Padre.js';
 import { navegar, EstadoRuta } from '../router/index.js';
 
 /**
@@ -245,7 +247,10 @@ async function abrirEditor(id) {
         return;
     }
 
-    const campos = cfg.campos.map(c => {
+    // Acudiente que también tiene hijos en otro jardín: lo que sirve para entrar, sólo soporte.
+    const compartida = tipoActual === 'acudiente' && original.compartido === true;
+    const aviso = compartida ? franja({ tono: 'naranja', icono: 'lock', ...AVISO_COMPARTIDA }) : '';
+    const campos = aviso + cfg.campos.map(c => {
         const valor = original[c.id] ?? '';
         if (c.tipo === 'select') {
             return campoSelect({
@@ -266,6 +271,7 @@ async function abrirEditor(id) {
             ${crudo(botonSecundario({ id: 'btn-cancelar', texto: 'Cancelar' }))}
         </div>`;
 
+    if (compartida) CAMPOS_SOLO_SOPORTE.forEach(c => { document.getElementById(`f_${c}`).disabled = true; });
     document.getElementById('btn-cancelar').addEventListener('click', () => origen ? navegar(origen) : cerrarEditor());
     document.getElementById('btn-guardar').addEventListener('click', guardar);
     editor.scrollIntoView({ behavior: 'smooth', block: 'start' });

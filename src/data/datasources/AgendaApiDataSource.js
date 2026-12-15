@@ -200,6 +200,20 @@ export class AgendaApiDataSource {
     /** Activar, poner en prueba, suspender o guardar la nota interna (2026-12-15). */
     estadoJardin(cuerpo)                { return this.http.post('soporte_estado_jardin.php', cuerpo); }
     getUsoJardin(id)                    { return this.http.get('soporte_uso_jardin.php', { id }); }
+    // Fase 2 (2026-12-15): logo, otro director y acudientes de otro jardín.
+    subirLogoJardin(colegioId, archivo) {
+        const fd = new FormData();
+        fd.append('colegio_id', colegioId);
+        fd.append('logo', archivo, archivo.name || 'logo');
+        return this.http.postMultipart('soporte_logo_jardin.php', fd);
+    }
+    quitarLogoJardin(colegioId)         { return this.http.post('soporte_logo_jardin.php', { colegio_id: colegioId, quitar: 1 }); }
+    /** La contraseña la genera el servidor y sólo llega aquí. */
+    agregarDirector(cuerpo)             { return this.http.post('soporte_agregar_director.php', cuerpo); }
+    getAcudientesAutorizados(colegioId, documento = null) {
+        return this.http.get('soporte_acudientes_autorizados.php', { colegio_id: colegioId, ...(documento != null ? { documento } : {}) });
+    }
+    cambiarAutorizacion(cuerpo)         { return this.http.post('soporte_acudientes_autorizados.php', cuerpo); }
     /** Directores, profesionales y acudientes de todos los jardines. */
     buscarCuentas(q)                    { return this.http.get('soporte_usuarios.php', { q }); }
     /** La contraseña temporal la genera el servidor y sólo llega aquí. */

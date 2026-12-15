@@ -20,12 +20,14 @@ export const AYUDA_BUSCAR = 'Por nombre, apellido o documento del acudiente, o p
 export const SIN_RESULTADOS = 'No hay acudientes del jardín con ese nombre o documento. Si es una familia nueva, toque Nuevo.';
 export const ESCRIBA_PARA_BUSCAR = 'Escriba al menos 2 letras o números.';
 export const NOTA_DESACTIVADA = 'Su cuenta está desactivada: no podrá entrar a la app hasta que soporte la reactive.';
+/** Familia de otro jardín que soporte autorizó (2026-12-15). */
+export const AUTORIZADO_POR_SOPORTE = 'Autorizado por soporte · aún sin hijos en este jardín';
 export const MAXIMO_RESULTADOS = 8;
 export const MINIMO_BUSQUEDA = 2;
 
 export const AVISO_OTRO_JARDIN = Object.freeze({
     titulo: 'Este acudiente ya tiene cuenta en AgendaKids, en otro jardín',
-    texto: 'Por seguridad no se puede vincular desde aquí. Escriba a soporte y lo vinculamos con su misma cuenta.',
+    texto: 'Por seguridad no se puede vincular desde aquí. Escriba a soporte: lo autorizamos y podrá matricular con su misma cuenta.',
 });
 
 /** "  María  GÓMEZ " → "maria gomez": para buscar sin tildes, mayúsculas ni espacios de más. */
@@ -65,6 +67,7 @@ export function textoContacto(a) {
 
 /** "Acudiente de Andrea Ramírez Gómez (Exploradores)"; con varios niños, cada uno con su grupo. */
 export function textoHijos(a) {
+    if (a?.autorizado && !a.hijos?.length) return AUTORIZADO_POR_SOPORTE;
     const hijos = (a?.hijos ?? []).map(h => h.grupos?.length ? `${h.nombre} (${h.grupos.join(', ')})` : h.nombre);
     return hijos.length ? `Acudiente de ${enLista(hijos)}` : '';
 }

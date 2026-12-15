@@ -746,3 +746,18 @@ img.nino__avatar--foto { object-fit: cover; background: var(--surface-variant); 
 .lista-consecuencias { margin: 0 0 14px; padding-left: 20px; line-height: 1.45; }
 .lista-consecuencias li { margin-bottom: 6px; }
 .dialogo .filtros, .dialogo .field { margin-bottom: 12px; }
+
+/* ── Soporte, fase 2 (2026-12-15): logo, directores y acudientes autorizados ── */
+.persona { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid #E0E3E7; }
+.persona--fila { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.logo-jardin { display: flex; align-items: center; gap: 18px; }
+.logo-jardin__img { flex: none; width: 84px; height: 84px; object-fit: contain; }
+.logo-jardin__img--vacio { display: grid; place-items: center; border: 2px dashed #B0B7BF; border-radius: 12px; color: #6B7280; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+label.btn:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.logo-previa { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 14px; padding: 16px; border: 1px solid #E0E3E7; border-radius: 12px; background: var(--background, #F5F9FC); }
+.buscar-documento { display: flex; align-items: flex-end; gap: 10px; }
+.buscar-documento .field { flex: 1; min-width: 0; margin: 0; }
+#doc-resultado { margin-top: 12px; }
+.casilla { display: flex; gap: 10px; margin: 14px 0; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.casilla input { flex: none; width: 20px; height: 20px; margin: 0; }

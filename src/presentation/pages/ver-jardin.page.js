@@ -1,7 +1,8 @@
 /**
  * ver-jardin.page.js — Un jardín visto por soporte (2026-12-15): su estado
  * (prueba, activo, suspendido) con lo que se puede hacer, cuánto usa la app
- * (sólo cantidades), su dirección y una nota interna. Sólo web.
+ * (sólo cantidades), su logo, su dirección, las familias de otro jardín que
+ * soporte autorizó y una nota interna. Sólo web.
  *
  * Nada pasa solo: una prueba vencida sólo se avisa. Cada cambio pide
  * confirmación y después se relee todo del servidor.
@@ -10,6 +11,10 @@ import { Casos }               from '../../core/container.js';
 import { navegar, EstadoRuta } from '../router/index.js';
 import { situacion, textoActividad, nuevoVencimiento, sumarDias, soloFecha, fechaBreve, fechaCompleta,
          consecuenciasDeSuspender, OPCIONES_MAS_DIAS, DIAS_PRUEBA } from '../../domain/entities/EstadoJardin.js';
+import { validarLogo, TIPOS_LOGO } from '../../domain/entities/Jardin.js';
+import { CONFIRMACION_FAMILIA, textoJardinesDe, textoAutorizado, motivoParaNoAutorizar,
+         queVeraLaDireccion } from '../../domain/entities/AcudienteAutorizado.js';
+import { inicialesAcudiente }  from '../../domain/entities/Matricula.js';
 import { enlaceWhatsapp }      from '../../domain/entities/Directorio.js';
 import { html, crudo }         from '../components/html.js';
 import { topBar, seccion, campoArea, spinner, estadoVacio, bloqueError } from '../components/ui.js';
@@ -87,16 +92,56 @@ function contenidoUso(u) {
 function seccionDirectores() {
     const uno = (d) => {
         const wa = enlaceWhatsapp(d.telefono);
-        return html`
+        return html`<div class="persona">
             ${crudo(dato('badge', d.nombre))}
             ${crudo(dato('mail', d.email))}
             ${crudo(d.telefono ? dato('phone', d.telefono) : '')}
             ${crudo(wa ? html`<div class="acciones-fila"><a class="btn btn--whatsapp" href="${wa}" target="_blank" rel="noopener noreferrer">
-                <span class="material-icons">chat</span><span class="btn__label">WhatsApp</span></a></div>` : '')}`;
+                <span class="material-icons">chat</span><span class="btn__label">WhatsApp</span></a></div>` : '')}</div>`;
     };
     return seccion(jardin.directores.length > 1 ? 'Directores' : 'Director o directora', html`
         ${crudo(jardin.directores.length ? jardin.directores.map(uno).join('') : dato('badge', 'Sin director'))}
-        <div class="acciones-fila">${crudo(boton('editar', 'edit', 'Editar datos', 'btn--outlined'))}</div>`);
+        <div class="acciones-fila acciones-fila--envuelve">
+            ${crudo(boton('agregar-director', 'person_add', 'Agregar director', 'btn--primary'))}
+            ${crudo(boton('editar', 'edit', 'Editar datos', 'btn--outlined'))}
+        </div>`);
+}
+
+function seccionLogo() {
+    const hay = Boolean(jardin.logo);
+    return seccion('Logo', html`
+        <div class="logo-jardin">
+            ${crudo(hay && jardin.logoUrl ? html`<img class="logo-jardin__img" src="${jardin.logoUrl}" alt="Logo de ${jardin.nombre}">`
+                : '<span class="logo-jardin__img logo-jardin__img--vacio"><span class="material-icons">image</span></span>')}
+            <div>
+                <p class="jardin__dato">${hay ? 'Así lo ven la dirección, las profesionales y las familias.'
+                                              : 'Sin logo propio: se ve el de AgendaKids.'}</p>
+                <div class="acciones-fila acciones-fila--envuelve">
+                    <label class="btn btn--outlined"><input type="file" id="logo-archivo" accept="${TIPOS_LOGO.join(',')}" class="solo-lector">
+                        <span class="material-icons">upload</span><span class="btn__label">${hay ? 'Cambiar logo' : 'Subir logo'}</span></label>
+                    ${crudo(hay ? boton('quitar-logo', 'delete', 'Quitar', 'btn--outlined cuenta__desactivar') : '')}
+                </div>
+            </div>
+        </div>`);
+}
+
+const seccionAutorizados = () => seccion('Acudientes de otro jardín', html`
+    <p class="jardin__dato">Para una familia que ya usa AgendaKids en otro jardín. Al autorizarla, la dirección puede matricular a su hijo con la misma cuenta.</p>
+    <div id="autorizados"></div>
+    <div class="acciones-fila">${crudo(boton('autorizar', 'how_to_reg', 'Autorizar acudiente', 'btn--outlined'))}</div>`);
+
+async function pintarAutorizados() {
+    const caja = document.getElementById('autorizados');
+    if (!caja) return;
+    caja.innerHTML = spinner('Cargando…');
+    try {
+        const lista = await Casos.administrarJardines.autorizados(id);
+        caja.innerHTML = lista.map(a => html`
+            <div class="persona persona--fila">
+                <div>${crudo(dato('person', a.nombre))}<p class="jardin__pie">${textoAutorizado(a)}</p></div>
+                ${crudo(a.matriculado ? '' : html`<button class="btn btn--outlined" data-accion="retirar" data-padre="${a.id}" data-nombre="${a.nombre}"><span class="btn__label">Retirar</span></button>`)}
+            </div>`).join('');
+    } catch (e) { caja.innerHTML = bloqueError(e.message); }
 }
 
 async function cargar() {
@@ -111,7 +156,9 @@ async function cargar() {
         caja.innerHTML = html`
             ${crudo(seccionEstado())}
             ${crudo(seccion('Uso del jardín', '<div id="uso"></div>'))}
+            ${crudo(seccionLogo())}
             ${crudo(seccionDirectores())}
+            ${crudo(seccionAutorizados())}
             ${crudo(seccion('Nota interna', html`
                 ${crudo(campoArea({ id: 'nota', etiqueta: 'Sólo la ve soporte', filas: 3, valor: jardin.nota ?? '' }))}
                 <div class="acciones-fila">${crudo(boton('nota', 'save', 'Guardar nota', 'btn--outlined'))}</div>`))}`;
@@ -119,6 +166,8 @@ async function cargar() {
         caja.innerHTML = bloqueError(e.message);
         return;
     }
+    document.getElementById('logo-archivo').addEventListener('change', cambiarLogo);
+    pintarAutorizados();
     // Aparte: si el uso falla, lo demás sigue sirviendo.
     const uso = document.getElementById('uso');
     uso.innerHTML = spinner('Contando…');
@@ -164,7 +213,117 @@ async function elegirVencimiento({ titulo, parrafo, aceptar, base, dias }) {
     return valor === 'si' ? datos : null;
 }
 
+/** Elegido el archivo: se enseña cómo queda y se guarda sólo si se confirma. */
+async function cambiarLogo(ev) {
+    const archivo = ev.target.files?.[0];
+    ev.target.value = '';                      // para poder elegir el mismo otra vez
+    if (!archivo) return;
+    const error = validarLogo(archivo);
+    if (error) { avisoError(error); return; }
+    const url = URL.createObjectURL(archivo);
+    try {
+        const { valor } = await abrirDialogo({
+            titulo: '¿Usar este logo?',
+            cuerpo: html`
+                <div class="logo-previa">
+                    <img class="menu-banner" src="${url}" alt="Logo elegido">
+                    <span class="menu-greeting">Bienvenido</span>
+                </div>
+                <p>Así se verá en el menú. Cambia para todo el jardín la próxima vez que abran AgendaKids.</p>`,
+            botones: [{ texto: 'Cancelar', valor: null }, { texto: 'Guardar logo', valor: 'si' }],
+        });
+        if (valor !== 'si') return;
+        await Casos.administrarJardines.ponerLogo(id, archivo);
+        avisoExito('Logo guardado.');
+        await cargar();
+    } catch (e) {
+        avisoError(e.message);
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+/** Buscar por documento, ver de quién es, confirmar y autorizar, todo en el mismo diálogo. */
+async function autorizarAcudiente() {
+    const promesa = abrirDialogo({
+        titulo: 'Autorizar acudiente',
+        cuerpo: html`
+            <p>Para <b>${jardin.nombre}</b>. Escriba el número de documento que le dio la familia.</p>
+            <form class="buscar-documento" id="form-doc">
+                <div class="field"><label class="field__label" for="doc">Número de documento</label>
+                    <input class="field__input" id="doc" inputmode="text" autocomplete="off" maxlength="30"></div>
+                <button class="btn btn--outlined" type="submit">Buscar</button>
+            </form>
+            <div id="doc-resultado" aria-live="polite"></div>`,
+        leer: (el) => ({ documento: el.querySelector('#doc').value, confirmado: el.querySelector('#confirmo')?.checked === true }),
+        botones: [{ texto: 'Cancelar', valor: null }, { texto: 'Autorizar', valor: 'si' }],
+    });
+    const velo = document.querySelector('.velo:last-of-type');
+    const doc = velo.querySelector('#doc'), caja = velo.querySelector('#doc-resultado');
+    const aceptar = velo.querySelector('[data-boton="1"]');
+    let encontrado = null;
+    const limpiar = () => { encontrado = null; caja.innerHTML = ''; aceptar.disabled = true; };
+    limpiar();
+    doc.focus();
+    doc.addEventListener('input', limpiar);    // si cambia el número, hay que volver a buscar
+    caja.addEventListener('change', (ev) => { if (ev.target.id === 'confirmo') aceptar.disabled = !ev.target.checked; });
+    velo.querySelector('#form-doc').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        limpiar();
+        const pedido = doc.value;
+        caja.innerHTML = spinner('Buscando…');
+        try {
+            const a = await Casos.administrarJardines.buscarPorDocumento(id, pedido);
+            if (doc.value !== pedido) return;
+            encontrado = a;
+            const motivo = motivoParaNoAutorizar(a, jardin.nombre);
+            const [nombres, ...resto] = a.nombre.split(' ');
+            caja.innerHTML = html`
+                <div class="acudiente-tarjeta${motivo ? '' : ' acudiente-tarjeta--elegido'}">
+                    <span class="acudiente-tarjeta__avatar" aria-hidden="true">${inicialesAcudiente({ nombres, apellidos: resto.join(' ') })}</span>
+                    <div class="acudiente-tarjeta__datos"><strong>${a.nombre}</strong><span>${textoJardinesDe(a)}</span>
+                        ${crudo(a.activo ? '' : '<span class="acudiente-tarjeta__desactivada">Su cuenta está desactivada: reactívela en Usuarios.</span>')}</div>
+                </div>
+                ${crudo(motivo ? franja({ tono: 'azul', icono: 'info', fuerte: '', texto: motivo }) : html`
+                    <label class="casilla"><input type="checkbox" id="confirmo"><span>${CONFIRMACION_FAMILIA}</span></label>
+                    ${crudo(franja({ tono: 'naranja', icono: 'visibility', fuerte: '', texto: queVeraLaDireccion(jardin.nombre) }))}`)}`;
+        } catch (e) {
+            if (doc.value === pedido) caja.innerHTML = franja({ tono: 'roja', icono: 'error_outline', fuerte: '', texto: e.message });
+        }
+    });
+    const { valor, datos } = await promesa;
+    if (valor !== 'si' || !encontrado) return null;
+    await Casos.administrarJardines.autorizar(id, datos.documento, datos.confirmado);
+    return `${encontrado.nombre} quedó autorizado. La dirección ya lo encuentra en "Ya registrado".`;
+}
+
+/** Cambios que sólo tocan su sección: no hace falta recargar la ficha entera. */
+const accionesAutorizados = {
+    autorizar: autorizarAcudiente,
+    async retirar(b) {
+        const { padre, nombre } = b.dataset;
+        const si = await confirmar({
+            titulo: `¿Retirar la autorización de ${nombre}?`,
+            parrafos: [`La dirección de ${jardin.nombre} ya no lo encontrará al matricular. Su cuenta y su otro jardín no cambian.`],
+            aceptar: 'Sí, retirar',
+        });
+        if (!si) return null;
+        await Casos.administrarJardines.retirarAutorizacion(id, Number(padre));
+        return 'Autorización retirada.';
+    },
+};
+
 const acciones = {
+    async 'quitar-logo'() {
+        const si = await confirmar({
+            titulo: `¿Quitar el logo de ${jardin.nombre}?`,
+            parrafos: ['Todos en el jardín verán el de AgendaKids. El archivo se borra: para volver a ponerlo hay que subirlo otra vez.'],
+            aceptar: 'Sí, quitar', peligro: true,
+        });
+        if (!si) return null;
+        await Casos.administrarJardines.quitarLogo(id);
+        return 'Se quitó el logo.';
+    },
     async activar() {
         const suspendido = jardin.estado === 'suspendido';
         const si = await confirmar({
@@ -222,12 +381,16 @@ export async function init() {
         if (!b || b.disabled) return;
         const accion = b.dataset.accion;
         if (accion === 'editar') { navegar('editar-jardin', { jardin }); return; }
+        if (accion === 'agregar-director') { navegar('agregar-director', { jardin: { id, nombre: jardin.nombre } }); return; }
         b.disabled = true;
         try {
             if (accion === 'nota') {
                 // Sin recargar: lo demás no cambia.
                 await Casos.administrarJardines.guardarNota(id, document.getElementById('nota').value);
                 avisoExito('Nota guardada.');
+            } else if (accionesAutorizados[accion]) {
+                const hecho = await accionesAutorizados[accion](b);
+                if (hecho) { avisoExito(hecho); await pintarAutorizados(); }
             } else {
                 const hecho = await acciones[accion]();
                 if (hecho) { avisoExito(hecho); await cargar(); }

@@ -37,13 +37,13 @@ check('los números llegan como números', lista[1].alumnos === 1 && lista[0].al
 check('con sus directores', lista[0].directores[0].email === 'dir@hc.co' && lista[1].directores.length === 0);
 check('una respuesta rota no revienta', aJardines(null).length === 0);
 const alta = aAltaDeJardin({ success: true, jardin: { id: 9, nombre: 'Arcoíris' }, director: { id: 4, nombre: 'Paula Gómez', email: 'paula@a.co' }, logo_esperado: 'colegio_9.png' });
-check('la respuesta del alta', alta.jardin.id === 9 && alta.director.email === 'paula@a.co' && alta.logoEsperado === 'colegio_9.png');
+check('la respuesta del alta', alta.jardin.id === 9 && alta.director.email === 'paula@a.co');
 
 console.log('\n── Lo que se dice ──');
 check('cifras con plurales', textoCifras(lista[0]) === '22 alumnos · 4 grupos · 3 profesionales · 22 familias', textoCifras(lista[0]));
 check('cifras con singulares', textoCifras(lista[1]) === '1 alumno · 1 grupo · 0 profesionales · 1 familia', textoCifras(lista[1]));
-check('con logo', textoLogo(lista[0]) === 'Logo: colegio_1.png');
-check('sin logo, con qué nombre subirlo', textoLogo(lista[1]) === 'Sin logo. Súbalo como colegio_2.png en uploads/logos');
+check('con logo', textoLogo(lista[0]) === 'Con logo');
+check('sin logo, dónde se pone', textoLogo(lista[1]) === 'Sin logo: súbalo desde Ver jardín');
 
 console.log('\n── Lo que se exige (mismas palabras que el servidor) ──');
 const bien = () => new NuevoJardin({ nombre: 'Arcoíris', director: { nombres: 'Paula', apellidos: 'Gómez', tipoDocumento: 'CC',

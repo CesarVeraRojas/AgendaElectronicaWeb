@@ -1,6 +1,7 @@
 import { ValidationError } from '../../core/errors.js';
-import { validarNuevoJardin, validarJardinEditado } from '../entities/Jardin.js';
+import { validarNuevoJardin, validarJardinEditado, validarDirector, validarLogo } from '../entities/Jardin.js';
 import { validarPrueba } from '../entities/EstadoJardin.js';
+import { documentoValido, limpiarDocumento, ERROR_DOCUMENTO, ERROR_SIN_CONFIRMAR } from '../entities/AcudienteAutorizado.js';
 
 /**
  * AdministrarJardines — Lo que hace soporte (BL-74): ver los jardines y dar de
@@ -52,4 +53,32 @@ export class AdministrarJardines {
         if (error) throw new ValidationError(error);
         return this.jardinRepository.cambiarEstado({ id, accion: 'prueba', inicio, fin });
     }
+
+    // ── Fase 2 (2026-12-15) ──
+
+    async ponerLogo(id, archivo) {
+        const error = validarLogo(archivo);
+        if (error) throw new ValidationError(error);
+        return this.jardinRepository.ponerLogo(id, archivo);
+    }
+    quitarLogo(id) { return this.jardinRepository.quitarLogo(id); }
+
+    async agregarDirector(id, director) {
+        const error = validarDirector(director);
+        if (error) throw new ValidationError(error);
+        return this.jardinRepository.agregarDirector(id, director);
+    }
+
+    autorizados(id) { return this.jardinRepository.autorizados(id); }
+
+    async buscarPorDocumento(id, documento) {
+        if (!documentoValido(documento)) throw new ValidationError(ERROR_DOCUMENTO);
+        return this.jardinRepository.buscarPorDocumento(id, limpiarDocumento(documento));
+    }
+    async autorizar(id, documento, confirmado) {
+        if (!documentoValido(documento)) throw new ValidationError(ERROR_DOCUMENTO);
+        if (confirmado !== true) throw new ValidationError(ERROR_SIN_CONFIRMAR);
+        return this.jardinRepository.autorizar(id, limpiarDocumento(documento));
+    }
+    retirarAutorizacion(id, padreId) { return this.jardinRepository.retirarAutorizacion(id, padreId); }
 }

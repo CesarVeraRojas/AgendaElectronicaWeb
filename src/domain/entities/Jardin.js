@@ -19,7 +19,7 @@ export const MIN_CONTRASENA_DIRECTOR = 8;
 
 export class Jardin {
     constructor({ id, nombre, direccion = null, correo = null, creado = null, directores = [],
-                  alumnos = 0, grupos = 0, profesionales = 0, familias = 0, logo = null, logoEsperado = null,
+                  alumnos = 0, grupos = 0, profesionales = 0, familias = 0, logo = null, logoUrl = null,
                   estado = 'activo', pruebaInicio = null, pruebaFin = null, suspendidoEn = null,
                   motivoSuspension = null, nota = null, ultimaActividad = null }) {
         this.id            = id;
@@ -33,7 +33,7 @@ export class Jardin {
         this.profesionales = profesionales;
         this.familias      = familias;
         this.logo          = logo;           // "colegio_7.png" o null si aún no tiene
-        this.logoEsperado  = logoEsperado;   // con qué nombre subirlo
+        this.logoUrl       = logoUrl;        // para verlo en "Ver jardín" (2026-12-15)
         // Pruebas y clientes (2026-12-15): las reglas están en EstadoJardin.js
         Object.assign(this, { estado, pruebaInicio, pruebaFin, suspendidoEn, motivoSuspension, nota, ultimaActividad });
     }
@@ -54,19 +54,40 @@ export class NuevoJardin {
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const t = (x) => String(x ?? '').trim();
+
+/** Los datos de un director nuevo, en el alta o al agregar otro (2026-12-15). Sin la contraseña. */
+export function validarDirector(d) {
+    if (!t(d?.nombres) || !t(d?.apellidos)) return 'Los nombres y apellidos del director son obligatorios.';
+    if (!TIPOS_DOCUMENTO_DIRECTOR.some(x => x.valor === d.tipoDocumento) || !t(d.documento))
+                                            return 'El tipo y el número de documento del director son obligatorios.';
+    if (!CORREO.test(t(d.email)))           return 'El correo del director no es válido.';
+    return null;
+}
+
+// ── El logo, desde "Ver jardín" (2026-12-15) ──
+
+export const TIPOS_LOGO = ['image/png', 'image/jpeg', 'image/webp'];
+export const MAX_MB_LOGO = 10;
+
+/** ¿Sirve este archivo como logo? El texto del error, o null. El servidor lo vuelve a mirar por dentro. */
+export function validarLogo(archivo) {
+    if (!archivo)                                     return 'Elija la imagen del logo.';
+    if (!TIPOS_LOGO.includes(archivo.type))           return 'El logo debe ser una imagen PNG, JPG o WebP.';
+    if (archivo.size > MAX_MB_LOGO * 1024 * 1024)     return `El logo pesa más de ${MAX_MB_LOGO} MB. Use una imagen más liviana.`;
+    return null;
+}
+
 /**
  * Lo que se exige antes de dar de alta: el texto del primer error, o null si
  * está bien. Mismas palabras que el servidor.
  */
 export function validarNuevoJardin(n) {
     const d = n?.director ?? {};
-    const t = (x) => String(x ?? '').trim();
     if (!t(n?.nombre))                                         return 'El nombre del jardín es obligatorio.';
     if (t(n?.correo) && !CORREO.test(t(n.correo)))             return 'El correo del jardín no es válido.';
-    if (!t(d.nombres) || !t(d.apellidos))                      return 'Los nombres y apellidos del director son obligatorios.';
-    if (!TIPOS_DOCUMENTO_DIRECTOR.some(x => x.valor === d.tipoDocumento) || !t(d.documento))
-                                                               return 'El tipo y el número de documento del director son obligatorios.';
-    if (!CORREO.test(t(d.email)))                              return 'El correo del director no es válido.';
+    const error = validarDirector(d);
+    if (error)                                                 return error;
     if (String(d.password ?? '').length < MIN_CONTRASENA_DIRECTOR)
                                                                return `La contraseña inicial debe tener al menos ${MIN_CONTRASENA_DIRECTOR} caracteres.`;
     return null;
@@ -97,7 +118,6 @@ export class JardinEditado {
 
 /** El primer error de la edición, o null. Mismas palabras que soporte_editar_jardin.php. */
 export function validarJardinEditado(e) {
-    const t = (x) => String(x ?? '').trim();
     if (!t(e?.nombre))                             return 'El nombre del jardín es obligatorio.';
     if (t(e?.correo) && !CORREO.test(t(e.correo))) return 'El correo del jardín no es válido.';
     const vistos = new Set();
@@ -118,9 +138,9 @@ export function textoCifras(j) {
             c(j.profesionales, 'profesional', 'profesionales'), c(j.familias, 'familia', 'familias')].join(' · ');
 }
 
-/** Qué decir del logo: si ya está, y si no, con qué nombre subirlo (BL-75). */
+/** Qué decir del logo en la lista: si ya está, y si no, dónde se pone. */
 export function textoLogo(j) {
-    return j.logo ? `Logo: ${j.logo}` : `Sin logo. Súbalo como ${j.logoEsperado} en uploads/logos`;
+    return j.logo ? 'Con logo' : 'Sin logo: súbalo desde Ver jardín';
 }
 
 /**

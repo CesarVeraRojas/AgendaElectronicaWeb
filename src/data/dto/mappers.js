@@ -104,6 +104,7 @@ export function aPadre(j) {
         telefono:      j.telefono ?? null,
         email:         j.email ?? null,
         direccion:     j.direccion ?? null,
+        compartido:    j.compartido === true,
     });
 }
 
@@ -329,6 +330,7 @@ export function aAcudienteDelJardin(a) {
         telefono:      a?.telefono ?? '',
         email:         a?.email ?? '',
         activo:        a?.activo !== false,
+        autorizado:    a?.autorizado === true,   // por soporte, y aún sin niños aquí (2026-12-15)
         hijos:         (Array.isArray(a?.hijos) ? a.hijos : []).map(h => ({
             id:     Number(h?.id),
             nombre: h?.nombre ?? '',
@@ -587,7 +589,7 @@ export function aJardines(json) {
         profesionales: Number(j.profesionales ?? 0),
         familias:      Number(j.familias ?? 0),
         logo:          j.logo ?? null,
-        logoEsperado:  j.logo_esperado ?? null,
+        logoUrl:       j.logo_url ?? null,
         estado:           j.estado ?? 'activo',
         pruebaInicio:     j.prueba_inicio ?? null,
         pruebaFin:        j.prueba_fin ?? null,
@@ -615,8 +617,27 @@ export function aAltaDeJardin(json) {
     return {
         jardin:       { id: Number(json?.jardin?.id), nombre: json?.jardin?.nombre ?? '' },
         director:     { id: Number(json?.director?.id), nombre: json?.director?.nombre ?? '', email: json?.director?.email ?? '' },
-        logoEsperado: json?.logo_esperado ?? null,
     };
+}
+
+/** soporte_agregar_director.php (2026-12-15). La contraseña sólo llega aquí, una vez. */
+export function aDirectorAgregado(json) {
+    return {
+        director:   { id: Number(json?.director?.id), nombre: json?.director?.nombre ?? '', email: json?.director?.email ?? '' },
+        contrasena: json?.contrasena ?? '',
+    };
+}
+
+/** soporte_acudientes_autorizados.php (2026-12-15): la lista y la búsqueda por documento. */
+export function aAutorizados(json) {
+    return (Array.isArray(json?.autorizados) ? json.autorizados : []).map(a => ({
+        id: Number(a.id), nombre: a.nombre ?? '', autorizadoEn: a.autorizado_en ?? null, matriculado: a.matriculado === true,
+    }));
+}
+export function aAcudientePorAutorizar(json) {
+    const a = json?.acudiente ?? {};
+    return { id: Number(a.id), nombre: a.nombre ?? '', activo: a.activo !== false,
+             jardines: Array.isArray(a.jardines) ? a.jardines : [], estado: a.estado ?? '' };
 }
 
 /** La respuesta de soporte_editar_jardin.php (2026-11-20). */
