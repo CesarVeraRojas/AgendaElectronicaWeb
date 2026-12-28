@@ -24,6 +24,7 @@ export class ObtenerMenuPorRol {
             return [
                 new OpcionMenu({ texto: 'Jardines', icono: 'domain',          ruta: 'jardines', color: 'primary'   }),
                 new OpcionMenu({ texto: 'Usuarios', icono: 'manage_accounts', ruta: 'usuarios', color: 'secondary' }),
+                new OpcionMenu({ texto: 'Historial', icono: 'history',        ruta: 'historial-soporte', color: 'tertiary' }),
             ];
         }
 

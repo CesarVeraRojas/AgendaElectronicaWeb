@@ -17,7 +17,7 @@ export const TIPOS_CUENTA = {
 
 export class Cuenta {
     constructor({ tipo, id, nombre, email = '', jardines = [], activo = true, tieneContrasena = true,
-                  ultimoIngreso = null, ultimaActividad = null, sesionesAbiertas = 0 }) {
+                  ultimoIngreso = null, ultimaActividad = null, sesionesAbiertas = 0, pausa = null }) {
         this.tipo             = tipo;              // 'director' | 'profesional' | 'padre'
         this.id               = id;
         this.nombre           = nombre;
@@ -28,6 +28,7 @@ export class Cuenta {
         this.ultimoIngreso    = ultimoIngreso;     // 'AAAA-MM-DD HH:MM:SS' o null
         this.ultimaActividad  = ultimaActividad;
         this.sesionesAbiertas = sesionesAbiertas;
+        this.pausa            = pausa;             // { minutos, hora } si está en pausa por escribir mal la contraseña
     }
 }
 
@@ -53,6 +54,43 @@ export function estadoCuenta(c) {
     if (!c.activo)          return { texto: 'Desactivada: no puede entrar', aviso: true };
     if (!c.tieneContrasena) return { texto: 'Sin contraseña: todavía no puede entrar', aviso: true };
     return { texto: 'Activa', aviso: false };
+}
+
+/** "Podrá entrar de nuevo a las 3:25 p. m. (faltan 11 minutos)." */
+export function textoPausa(c) {
+    const { minutos, hora } = c.pausa;
+    return `Podrá entrar de nuevo a las ${hora} (${minutos === 1 ? 'falta 1 minuto' : `faltan ${minutos} minutos`}).`;
+}
+
+// ── Corregir correo o documento (2026-12-28) ──
+// Sólo la de un acudiente con hijos en más de un jardín: la de uno solo la
+// corrige su dirección. Mismos textos que soporte_corregir_cuenta.php.
+
+export const sePuedeCorregir = (c) => c.tipo === 'padre' && c.jardines.length > 1;
+
+export const TIPOS_DOCUMENTO_CUENTA = [
+    { valor: 'CC', etiqueta: 'Cédula de ciudadanía' },
+    { valor: 'CE', etiqueta: 'Cédula de extranjería' },
+    { valor: 'PA', etiqueta: 'Pasaporte' },
+];
+export const nombreTipoDocumento = (t) => TIPOS_DOCUMENTO_CUENTA.find(x => x.valor === t)?.etiqueta ?? (t || 'Documento');
+
+/** Lo que de verdad cambia: [{ campo, antes, ahora }]. */
+export function cambiosDeCuenta(actual, nuevo) {
+    const cambios = [];
+    if (nuevo.email && nuevo.email.toLowerCase() !== String(actual.email ?? '').toLowerCase())
+        cambios.push({ campo: 'Correo', antes: actual.email || 'Sin correo', ahora: nuevo.email.toLowerCase() });
+    if (nuevo.tipoDocumento && nuevo.tipoDocumento !== actual.tipoDocumento)
+        cambios.push({ campo: 'Tipo de documento', antes: nombreTipoDocumento(actual.tipoDocumento), ahora: nombreTipoDocumento(nuevo.tipoDocumento) });
+    if (nuevo.documento)
+        cambios.push({ campo: 'Número de documento', antes: `Termina en ${actual.documentoFinal}`, ahora: nuevo.documento });
+    return cambios;
+}
+
+export function validarCorreccion(actual, nuevo) {
+    if (nuevo.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuevo.email)) return 'El correo nuevo no es válido.';
+    if (nuevo.documento && !/^[0-9A-Za-z]{1,50}$/.test(nuevo.documento)) return 'Escriba el número de documento, sin puntos ni espacios.';
+    return cambiosDeCuenta(actual, nuevo).length ? null : 'Escriba el dato que quiere corregir.';
 }
 
 /** "1 sesión abierta" · "3 sesiones abiertas" · "Sin sesiones abiertas". */

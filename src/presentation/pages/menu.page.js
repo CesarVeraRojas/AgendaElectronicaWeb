@@ -56,6 +56,7 @@ export function render() {
                 <div id="menu-proximo"></div>
                 <div id="menu-portada"></div>
                 <div class="menu-grid">${crudo(tarjetas)}</div>
+                <button class="btn btn--text" id="btn-clave"><span class="material-icons">key</span><span class="btn__label">Cambiar mi contraseña</span></button>
                 ${crudo(pie)}
             </div>
         </div>`;
@@ -233,6 +234,8 @@ export async function init() {
         dejarDeEscuchar = suscribir(pintarNovedades);
         consultarAhora();
     }
+
+    document.getElementById('btn-clave')?.addEventListener('click', () => navegar('cambiar-contrasena'));
 
     // Cerrar sesión
     document.getElementById('btn-logout')?.addEventListener('click', async () => {

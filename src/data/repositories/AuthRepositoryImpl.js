@@ -12,7 +12,7 @@ export class AuthRepositoryImpl extends AuthRepository {
         const json = await this.api.login(email, password);
         // login.php responde 401 con success:false; HttpClient ya lo convierte en ServerError.
         if (!json?.user_type || !json?.user?.id) {
-            throw new ServerError(json?.message || 'Credenciales incorrectas o usuario no encontrado.');
+            throw new ServerError(json?.message || 'Correo o contraseña incorrectos.');
         }
         // Sin token no hay sesión posible (BL-22). Si el servidor no lo manda es
         // que todavía tiene el PHP viejo: mejor decirlo que fallar luego en cada
@@ -21,6 +21,11 @@ export class AuthRepositoryImpl extends AuthRepository {
             throw new ServerError('El servidor no entregó un token de sesión. Puede que el backend no esté actualizado.');
         }
         return aSesion(json);
+    }
+
+    async cambiarContrasena(actual, nueva) {
+        const r = await this.api.cambiarMiContrasena(actual, nueva);
+        return { sesionesCerradas: Number(r?.sesiones_cerradas ?? 0) };
     }
 
     /**

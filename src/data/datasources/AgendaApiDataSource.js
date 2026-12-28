@@ -219,6 +219,13 @@ export class AgendaApiDataSource {
     /** La contraseña temporal la genera el servidor y sólo llega aquí. */
     restablecerContrasena(tipo, id)     { return this.http.post('soporte_restablecer_contrasena.php', { tipo, id }); }
     cambiarEstadoCuenta(tipo, id, activo) { return this.http.post('soporte_estado_usuario.php', { tipo, id, activo }); }
+    // Seguridad (2026-12-28)
+    desbloquearCuenta(tipo, id)         { return this.http.post('soporte_desbloquear.php', { tipo, id }); }
+    getCuentaPorCorregir(id)            { return this.http.get('soporte_corregir_cuenta.php', { id }); }
+    corregirCuenta(cuerpo)              { return this.http.post('soporte_corregir_cuenta.php', cuerpo); }
+    getHistorialSoporte(filtros)        { return this.http.get('soporte_historial.php', filtros); }
+    /** La de quien tiene la sesión, en cualquiera de los cuatro roles. */
+    cambiarMiContrasena(actual, nueva)  { return this.http.post('cambiar_mi_contrasena.php', { actual, nueva }); }
 
     // ── Avisos de novedades ─────────────────────────────────────
     /** `desde` es la hora que devolvió el servidor la vez anterior, o null la primera. */

@@ -761,3 +761,26 @@ label.btn:focus-within { outline: 3px solid var(--primary); outline-offset: 2px;
 #doc-resultado { margin-top: 12px; }
 .casilla { display: flex; gap: 10px; margin: 14px 0; font-size: 14px; line-height: 1.4; cursor: pointer; }
 .casilla input { flex: none; width: 20px; height: 20px; margin: 0; }
+
+/* ── Seguridad (2026-12-28): cambiar mi contraseña, historial y corregir cuenta ── */
+.campo-clave { position: relative; }
+.campo-clave .field__input { width: 100%; padding-right: 52px; }
+.campo-clave__ojo { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+                    display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--on-surface-variant); cursor: pointer; }
+.campo-clave__olvido, .historial__pie { text-align: center; }
+.reglas { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 14px; }
+.regla { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+.regla .material-icons { font-size: 20px; }
+.regla--si { color: #1B5E20; }
+.filtros-historial { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.historial { display: flex; flex-direction: column; gap: var(--sp-md); }
+.anotacion { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #E0E3E7; }
+.anotacion:last-child { border-bottom: 0; }
+.anotacion__icono { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #D3E3FD; color: #0B1D3A; }
+.anotacion__texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.anotacion__texto small { font-size: 13px; color: var(--on-surface-variant); }
+.dos-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.cambio-dato { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; background: #F1F3F4; overflow-wrap: anywhere; }
+.cambio-dato span { font-size: 13px; color: var(--on-surface-variant); }
+.cambio-dato s { color: #8C1D18; }
+.cambio-dato strong { color: #1B5E20; }

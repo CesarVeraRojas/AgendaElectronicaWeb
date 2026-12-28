@@ -42,6 +42,7 @@ import { DirectorioRepositoryImpl }   from '../data/repositories/DirectorioRepos
 
 // Domain — casos de uso
 import { IniciarSesion }             from '../domain/usecases/IniciarSesion.js';
+import { CambiarMiContrasena }       from '../domain/usecases/CambiarMiContrasena.js';
 import { CerrarSesion }              from '../domain/usecases/CerrarSesion.js';
 import { ObtenerSesion }             from '../domain/usecases/ObtenerSesion.js';
 import { ObtenerMenuPorRol }         from '../domain/usecases/ObtenerMenuPorRol.js';
@@ -148,6 +149,7 @@ function construir() {
         repos,
         casos: {
             iniciarSesion:              new IniciarSesion(repos),
+            cambiarMiContrasena:        new CambiarMiContrasena(repos),
             cerrarSesion:               new CerrarSesion(repos),
             obtenerSesion:              new ObtenerSesion(repos),
             obtenerMenuPorRol:          new ObtenerMenuPorRol(),

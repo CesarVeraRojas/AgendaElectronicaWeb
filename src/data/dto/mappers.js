@@ -23,6 +23,7 @@ import { ResumenColegio, AsistenciaDeHoy } from '../../domain/entities/ResumenCo
 import { Circular, PaginaDeCirculares, LecturaDeCircular, FamiliaLectora } from '../../domain/entities/Circular.js';
 import { Jardin } from '../../domain/entities/Jardin.js';
 import { Cuenta } from '../../domain/entities/Cuenta.js';
+import { AnotacionSoporte } from '../../domain/entities/HistorialSoporte.js';
 import { Evento, CalendarioDeEventos } from '../../domain/entities/Evento.js';
 import { ActividadAgenda, MiAgenda } from '../../domain/entities/MiAgenda.js';
 import { AcudienteDirectorio } from '../../domain/entities/Directorio.js';
@@ -662,6 +663,7 @@ export function aCuentas(json) {
             ultimoIngreso:    u.ultimo_ingreso ?? null,
             ultimaActividad:  u.ultima_actividad ?? null,
             sesionesAbiertas: Number(u.sesiones_abiertas ?? 0),
+            pausa:            u.pausa ? { minutos: Number(u.pausa.minutos), hora: u.pausa.hora ?? '' } : null,
         })),
         hayMas:          json?.hay_mas === true,
         puedeDesactivar: json?.puede_desactivar === true,
@@ -675,6 +677,32 @@ export function aContrasenaRestablecida(json) {
         contrasena:       json?.contrasena ?? '',
         sesionesCerradas: Number(json?.sesiones_cerradas ?? 0),
         activo:           json?.activo !== false,
+    };
+}
+
+/** GET de soporte_corregir_cuenta.php (2026-12-28). */
+export function aCuentaPorCorregir(json) {
+    const c = json?.cuenta ?? {};
+    return {
+        id:             Number(c.id),
+        nombre:         c.nombre ?? '',
+        email:          c.email ?? '',
+        tipoDocumento:  c.tipo_documento ?? '',
+        documentoFinal: c.documento_final ?? '',
+        jardines:       Array.isArray(c.jardines) ? c.jardines : [],
+    };
+}
+
+/** soporte_historial.php (2026-12-28). */
+export function aHistorialSoporte(json) {
+    return {
+        hoy:    json?.hoy ?? null,
+        hayMas: json?.hay_mas === true,
+        anotaciones: (Array.isArray(json?.historial) ? json.historial : []).map(h => new AnotacionSoporte({
+            id: Number(h.id), soporte: h.soporte_nombre ?? '', accion: h.accion ?? '', jardines: h.jardines ?? '',
+            personaTipo: h.persona_tipo ?? null, personaNombre: h.persona_nombre ?? null,
+            detalle: h.detalle ?? null, cuando: h.creado_en ?? '',
+        })),
     };
 }
 

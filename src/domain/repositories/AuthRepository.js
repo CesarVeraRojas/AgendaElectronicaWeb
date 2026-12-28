@@ -7,6 +7,9 @@ export class AuthRepository {
      */
     iniciarSesion(email, password) { noImplementado('AuthRepository', 'iniciarSesion'); }
 
+    /** @returns {Promise<{sesionesCerradas: number}>} */
+    cambiarContrasena(actual, nueva) { noImplementado('AuthRepository', 'cambiarContrasena'); }
+
     /**
      * Invalida el token en el servidor. No lanza: cerrar sesión tiene que
      * funcionar aunque no haya red.

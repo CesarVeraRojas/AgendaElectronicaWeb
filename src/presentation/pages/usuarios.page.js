@@ -8,7 +8,8 @@
  * Las dos acciones piden confirmación en la propia tarjeta.
  */
 import { Casos }       from '../../core/container.js';
-import { textoTipo, textoJardines, estadoCuenta, textoSesiones, textoConfirmarDesactivar } from '../../domain/entities/Cuenta.js';
+import { textoTipo, textoJardines, estadoCuenta, textoSesiones, textoConfirmarDesactivar, textoPausa, sePuedeCorregir } from '../../domain/entities/Cuenta.js';
+import { navegar, EstadoRuta } from '../router/index.js';
 import { html, crudo } from '../components/html.js';
 import { topBar, spinner, estadoVacio, bloqueError } from '../components/ui.js';
 import { avisoError, avisoExito } from '../components/avisos.js';
@@ -41,6 +42,12 @@ export function render() {
 function botonesDeAccion(c, i) {
     return html`
         <div class="acciones-fila cuenta__acciones">
+            ${crudo(!c.pausa ? '' : html`<button class="btn btn--primary" data-accion="desbloquear" data-i="${i}">
+                <span class="material-icons">lock_open</span><span class="btn__label">Desbloquear ahora</span>
+            </button>`)}
+            ${crudo(!sePuedeCorregir(c) ? '' : html`<button class="btn btn--outlined" data-accion="corregir" data-i="${i}">
+                <span class="material-icons">edit</span><span class="btn__label">Corregir correo o documento</span>
+            </button>`)}
             <button class="btn btn--outlined" data-accion="pedir-restablecer" data-i="${i}">
                 <span class="material-icons">key</span><span class="btn__label">Restablecer contraseña</span>
             </button>
@@ -64,7 +71,9 @@ function tarjeta(c, i) {
             <div class="card__body">
                 <p class="jardin__dato"><span class="material-icons">mail</span>${c.email || 'Sin correo'}</p>
                 <p class="jardin__dato"><span class="material-icons">domain</span>${textoJardines(c)}</p>
-                <p class="jardin__dato${estado.aviso ? ' jardin__dato--aviso' : ''}"><span class="material-icons">${estado.aviso ? 'warning' : 'verified_user'}</span>${estado.texto}</p>
+                ${crudo(c.pausa && !estado.aviso ? '' : html`<p class="jardin__dato${estado.aviso ? ' jardin__dato--aviso' : ''}"><span class="material-icons">${estado.aviso ? 'warning' : 'verified_user'}</span>${estado.texto}</p>`)}
+                ${crudo(!c.pausa ? '' : html`<div class="franja franja--naranja"><span class="material-icons">lock_clock</span>
+                    <span><b>Bloqueada por intentos fallidos.</b> ${textoPausa(c)}</span></div>`)}
                 <p class="jardin__pie">${ingreso}${actividad} · ${textoSesiones(c)}</p>
                 <div data-zona="acciones">${crudo(botonesDeAccion(c, i))}</div>
             </div>
@@ -94,6 +103,7 @@ function repintar(i) {
 function mostrarContrasena(i, r) {
     const c = cuentas[i];
     c.tieneContrasena = true;
+    c.pausa = null;   // la contraseña nueva empieza sin intentos fallidos
     c.sesionesAbiertas = 0;
     repintar(i);
     zona(i).insertAdjacentHTML('beforebegin', html`
@@ -112,6 +122,11 @@ async function ejecutar(boton, i, accion) {
     try {
         if (accion === 'restablecer') {
             mostrarContrasena(i, await Casos.atenderCuentas.restablecerContrasena(c));
+        } else if (accion === 'desbloquear') {
+            await Casos.atenderCuentas.desbloquear(c);
+            c.pausa = null;
+            repintar(i);
+            avisoExito(`${c.nombre} ya puede volver a intentar.`);
         } else if (accion === 'desactivar') {
             const r = await Casos.atenderCuentas.desactivar(c);
             c.activo = r.activo;
@@ -156,6 +171,10 @@ export function init() {
         buscar(lista);
     });
     document.getElementById('q').focus();
+    if (EstadoRuta.busqueda) {   // de vuelta de "Corregir correo o documento"
+        document.getElementById('q').value = EstadoRuta.busqueda;
+        buscar(lista);
+    }
 
     lista.addEventListener('click', (ev) => {
         const boton = ev.target.closest('[data-accion]');
@@ -172,6 +191,9 @@ export function init() {
             case 'pedir-desactivar':
                 zona(i).innerHTML = confirmacion(i, `¿Desactivar la cuenta? ${textoConfirmarDesactivar(c)}`,
                     'desactivar', 'Sí, desactivar', true);
+                break;
+            case 'corregir':
+                navegar('corregir-cuenta', { cuentaId: c.id, busqueda: document.getElementById('q').value });
                 break;
             case 'cancelar':
                 zona(i).innerHTML = botonesDeAccion(c, i);

@@ -52,6 +52,9 @@ const RUTAS = {
     'agregar-director':          () => import('../pages/agregar-director.page.js'),
     'editar-jardin':             () => import('../pages/editar-jardin.page.js'),
     'usuarios':                  () => import('../pages/usuarios.page.js'),
+    'corregir-cuenta':           () => import('../pages/corregir-cuenta.page.js'),
+    'historial-soporte':         () => import('../pages/historial-soporte.page.js'),
+    'cambiar-contrasena':        () => import('../pages/cambiar-contrasena.page.js'),
 };
 
 /** Única ruta pública, igual que en Android. */

@@ -8,4 +8,12 @@ export class CuentaRepository {
     restablecerContrasena(cuenta) { noImplementado('CuentaRepository', 'restablecerContrasena'); }
     /** @returns {Promise<{activo: boolean, sesionesCerradas: number}>} */
     cambiarEstado(cuenta, activo) { noImplementado('CuentaRepository', 'cambiarEstado'); }
+    /** @returns {Promise<void>} */
+    desbloquear(cuenta)           { noImplementado('CuentaRepository', 'desbloquear'); }
+    /** @returns {Promise<{id, nombre, email, tipoDocumento, documentoFinal, jardines: string[]}>} */
+    verParaCorregir(id)           { noImplementado('CuentaRepository', 'verParaCorregir'); }
+    /** @returns {Promise<{mensaje: string}>} */
+    corregir(id, nuevo)           { noImplementado('CuentaRepository', 'corregir'); }
+    /** @returns {Promise<{hoy: string, hayMas: boolean, anotaciones: import('../entities/HistorialSoporte.js').AnotacionSoporte[]}>} */
+    historial(filtros)            { noImplementado('CuentaRepository', 'historial'); }
 }
