@@ -5,6 +5,7 @@
  * de los nombres snake_case del PHP. Si el backend cambia un nombre de campo,
  * sólo se toca este archivo.
  */
+import { NinoRetirado } from '../../domain/entities/Retiro.js';
 import { Sesion }                     from '../../domain/entities/Sesion.js';
 import { Estudiante }                 from '../../domain/entities/Estudiante.js';
 import { Grupo }                      from '../../domain/entities/Grupo.js';
@@ -332,6 +333,7 @@ export function aAcudienteDelJardin(a) {
         telefono:      a?.telefono ?? '',
         email:         a?.email ?? '',
         activo:        a?.activo !== false,
+        deRetirado:    a?.de_retirado === true,  // sus niños de aquí fueron retirados (2026-12-29)
         autorizado:    a?.autorizado === true,   // por soporte, y aún sin niños aquí (2026-12-15)
         hijos:         (Array.isArray(a?.hijos) ? a.hijos : []).map(h => ({
             id:     Number(h?.id),
@@ -811,6 +813,34 @@ export function aPertenenciaGrupo(j) {
 /** Un grupo de grupos_de_estudiante.php?estudiante_id=N (2026-12-11). */
 export function aGrupoDeNino(j) {
     return { id: Number(j?.id), nombre: String(j?.nombre_grupo ?? '') };
+}
+
+/** estudiantes_retirados.php (2026-12-29). */
+export function aNinoRetirado(j) {
+    return new NinoRetirado({
+        id:              Number(j?.id),
+        nombres:         j?.nombres ?? '',
+        apellidos:       j?.apellidos ?? '',
+        tipoDocumento:   j?.tipo_documento ?? null,
+        documento:       j?.documento ?? null,
+        fechaNacimiento: j?.fecha_nacimiento ?? null,
+        genero:          j?.genero ?? null,
+        fotoPerfil:      urlDeArchivo(j?.foto_perfil),
+        retiradoEn:      j?.retirado_en ?? null,
+        motivo:          j?.motivo ?? null,
+        retiradoPor:     j?.retirado_por ?? '',
+        grupos:          Array.isArray(j?.grupos) ? j.grupos : [],
+    });
+}
+
+export function aFichaDeRetirado(json) {
+    const h = json?.historial ?? {};
+    return {
+        nino:       aNinoRetirado(json?.nino),
+        historial:  { asistencia: Number(h.asistencia ?? 0), agenda: Number(h.agenda ?? 0),
+                      observaciones: Number(h.observaciones ?? 0), fotos: Number(h.fotos ?? 0) },
+        acudientes: (Array.isArray(json?.acudientes) ? json.acudientes : []).map(aAcudienteDirectorio),
+    };
 }
 
 export function aAcudienteDirectorio(j) {

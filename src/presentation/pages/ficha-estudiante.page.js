@@ -16,6 +16,9 @@
  * Foto de perfil (2026-12-11): arriba, grande; "Agregar foto" / "Cambiar foto"
  * ofrece tomar o subir una (cámara o archivo) o elegir una de su galería
  * (pantalla elegir-foto-perfil), y "Quitar foto" vuelve a las iniciales.
+ *
+ * Retirar del jardín (2026-12-29): al final, en rojo y con confirmación. No
+ * borra nada; el niño pasa a "Niños retirados", en el Directorio.
  */
 import { Casos }               from '../../core/container.js';
 import { navegar, EstadoRuta } from '../router/index.js';
@@ -23,6 +26,7 @@ import { textoGruposDe, tituloGrupos, confirmacionQuitar, avisoUltimoGrupo, pued
          estaEnGrupo } from '../../domain/entities/GruposDelNino.js';
 import { tituloOpciones, textoOpcionGaleria, tituloConfirmar, TEXTO_CONFIRMAR, confirmacionQuitarFoto,
          problemaConArchivo } from '../../domain/entities/FotoPerfil.js';
+import { MOTIVOS_RETIRO, MAX_MOTIVO, confirmacionRetirar, motivoElegido } from '../../domain/entities/Retiro.js';
 import { avatarNino }          from '../components/avatarNino.js';
 import { textoEdad, textoNacimiento, textoDocumento, textoGenero, sinDato, tituloAcudientes,
          enlaceLlamar, enlaceWhatsapp, textoIngreso, puedeRecibirMensaje, borradorParaAcudiente,
@@ -142,6 +146,9 @@ function pintar(cont, e, acudientes) {
                                   : html`<p class="evento-vacio">${TEXTO_SIN_ACUDIENTES}</p>`)}
         <button class="btn btn--outlined btn--block" id="btn-editar-nino">
             <span class="material-icons">edit</span><span class="btn__label">Editar datos del niño</span>
+        </button>
+        <button class="btn btn--outlined btn--block btn-retirar" id="btn-retirar">
+            <span class="material-icons">person_off</span><span class="btn__label">Retirar del jardín</span>
         </button>`;
 }
 
@@ -214,7 +221,41 @@ export async function init() {
         URL.revokeObjectURL(previa);
     };
 
+    const retirar = async () => {
+        const t = confirmacionRetirar(e);
+        const dialogo = abrirDialogo({
+            titulo: t.titulo,
+            cuerpo: html`
+                <ul class="retiro-puntos">${crudo(t.puntos.map(p => html`
+                    <li><span class="material-icons">${p.icono}</span><span>${crudo(p.fuerte ? html`<b>${p.fuerte}</b> ` : '')}${p.texto}</span></li>`).join(''))}</ul>
+                <div class="field"><label class="field__label" for="retiro-motivo">Motivo (opcional)</label>
+                    <select class="field__input field__select" id="retiro-motivo">
+                        <option value="">Sin indicar</option>
+                        ${crudo(MOTIVOS_RETIRO.map(m => html`<option value="${m}">${m}</option>`).join(''))}
+                    </select></div>
+                <div class="field" id="retiro-otro" hidden><label class="field__label" for="retiro-texto">¿Cuál?</label>
+                    <input class="field__input" id="retiro-texto" maxlength="${MAX_MOTIVO}" autocomplete="off" /></div>`,
+            botones: [{ texto: 'Cancelar', valor: null }, { texto: 'Sí, retirar', valor: 'si', clase: 'btn--peligro' }],
+            leer: (el) => motivoElegido(el.querySelector('#retiro-motivo').value, el.querySelector('#retiro-texto').value),
+        });
+        const lista = document.getElementById('retiro-motivo');
+        lista.addEventListener('change', () => { document.getElementById('retiro-otro').hidden = lista.value !== 'Otro'; });
+        const { valor, datos } = await dialogo;
+        if (valor !== 'si') return;
+        const btn = document.getElementById('btn-retirar');
+        if (btn) btn.disabled = true;
+        try {
+            await Casos.retirarNino.retirar(e.id, datos);
+            avisoExito(`${e.nombres} ya no está en el jardín. Puede reintegrarlo desde Niños retirados.`);
+            navegar('directorio');
+        } catch (err) {
+            avisoError(err.message);
+            if (btn) btn.disabled = false;
+        }
+    };
+
     cont.addEventListener('click', async (ev) => {
+        if (ev.target.closest('#btn-retirar')) { await retirar(); return; }
         if (ev.target.closest('#btn-foto')) { await elegirFoto(); return; }
         if (ev.target.closest('#btn-quitar-foto')) {
             if (!await confirmar({ ...confirmacionQuitarFoto(e), aceptar: 'Sí, quitar', peligro: true })) return;

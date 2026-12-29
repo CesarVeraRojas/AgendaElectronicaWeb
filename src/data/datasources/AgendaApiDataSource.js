@@ -182,6 +182,12 @@ export class AgendaApiDataSource {
         return this.http.post('quitar_estudiante_grupo.php', { estudiante_id: estudianteId, grupo_id: grupoId });
     }
 
+    // ── Retirar a un niño (2026-12-29) — sólo director ──────────
+    retirarEstudiante(estudianteId, motivo)      { return this.http.post('retirar_estudiante.php', { estudiante_id: estudianteId, motivo }); }
+    reintegrarEstudiante(estudianteId, grupoId)  { return this.http.post('reintegrar_estudiante.php', { estudiante_id: estudianteId, grupo_id: grupoId }); }
+    /** Sin id: {retirados:[…]}. Con id: {nino, historial, acudientes}. */
+    getEstudiantesRetirados(estudianteId = null) { return this.http.get('estudiantes_retirados.php', { estudiante_id: estudianteId }); }
+
     // ── Mi agenda del director (2026-12-11) ─────────────────────
     /** Sin rango, el servidor da de hoy a 30 días. Sólo director, sólo lo suyo. */
     getMiAgenda(desde = null, hasta = null) { return this.http.get('mi_agenda.php', { desde, hasta }); }

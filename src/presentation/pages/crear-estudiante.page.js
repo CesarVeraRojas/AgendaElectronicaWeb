@@ -419,6 +419,16 @@ export async function init() {
                 $('e_tipo_doc')?.focus();
             }
         } catch (e) {
+            if (e?.datos?.codigo === 'nino_retirado') {   // 2026-12-29: ya estuvo en el jardín
+                const n = e.datos.estudiante;
+                const { valor: ver } = await abrirDialogo({
+                    titulo: `${n.nombres} ya estuvo en el jardín`,
+                    parrafos: [e.message, 'Así no queda creado dos veces.'],
+                    botones: [{ texto: 'Cancelar', valor: null }, { texto: 'Ver su ficha', valor: 'si' }],
+                });
+                if (ver === 'si') navegar('ficha-retirado', { estudianteId: Number(n.id) });
+                return;
+            }
             mostrarErrorDeAcudiente(e);
             avisoError(e.message);
         } finally {

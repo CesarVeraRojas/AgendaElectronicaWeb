@@ -22,6 +22,7 @@ export const ESCRIBA_PARA_BUSCAR = 'Escriba al menos 2 letras o números.';
 export const NOTA_DESACTIVADA = 'Su cuenta está desactivada: no podrá entrar a la app hasta que soporte la reactive.';
 /** Familia de otro jardín que soporte autorizó (2026-12-15). */
 export const AUTORIZADO_POR_SOPORTE = 'Autorizado por soporte · aún sin hijos en este jardín';
+export const ACUDIENTE_DE_RETIRADO = 'Acudiente de un niño retirado del jardín';
 export const MAXIMO_RESULTADOS = 8;
 export const MINIMO_BUSQUEDA = 2;
 
@@ -68,6 +69,7 @@ export function textoContacto(a) {
 /** "Acudiente de Andrea Ramírez Gómez (Exploradores)"; con varios niños, cada uno con su grupo. */
 export function textoHijos(a) {
     if (a?.autorizado && !a.hijos?.length) return AUTORIZADO_POR_SOPORTE;
+    if (a?.deRetirado && !a.hijos?.length) return ACUDIENTE_DE_RETIRADO;
     const hijos = (a?.hijos ?? []).map(h => h.grupos?.length ? `${h.nombre} (${h.grupos.join(', ')})` : h.nombre);
     return hijos.length ? `Acudiente de ${enLista(hijos)}` : '';
 }

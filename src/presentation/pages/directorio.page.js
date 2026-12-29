@@ -15,6 +15,7 @@ import { navegar }    from '../router/index.js';
 import { filtrarNinos, textoEdadCorta, textoResumenGrupo,
          TEXTO_ELIJA_GRUPO, TEXTO_GRUPO_VACIO, TEXTO_SIN_COINCIDENCIAS } from '../../domain/entities/Directorio.js';
 import { textoTambienEn, confirmacionQuitar, avisoUltimoGrupo, puedeQuitarse } from '../../domain/entities/GruposDelNino.js';
+import { textoCuantosRetirados } from '../../domain/entities/Retiro.js';
 import { avatarNino } from '../components/avatarNino.js';
 import { html, crudo } from '../components/html.js';
 import { confirmar, informar } from '../components/dialogo.js';
@@ -50,6 +51,7 @@ export function render() {
                            aria-label="Buscar por nombre" autocomplete="off" />
                 </div>
                 <div id="dir-contenido"></div>
+                <div id="dir-retirados"></div>
             </div>
         </div>`;
 }
@@ -88,6 +90,18 @@ export async function init() {
     const bloqueBuscar = document.getElementById('dir-bloque-buscar');
     const buscar = document.getElementById('dir-buscar');
     const acciones = document.getElementById('dir-acciones');
+    // Los retirados (2026-12-29). Es un atajo: si falla o no hay, no se pinta.
+    Casos.retirarNino.listar().then(retirados => {
+        const zona = document.getElementById('dir-retirados');
+        if (!zona || !retirados.length) return;
+        zona.innerHTML = html`
+            <button class="opcion" id="dir-ver-retirados">
+                <span class="material-icons">person_off</span>
+                <span class="nino__datos"><b>Niños retirados</b><small>${textoCuantosRetirados(retirados.length)}</small></span>
+                <span class="material-icons">chevron_right</span>
+            </button>`;
+        document.getElementById('dir-ver-retirados').addEventListener('click', () => navegar('ninos-retirados'));
+    }).catch(() => {});
     const grupoActual = () => grupos.find(g => String(g.id) === String(grupoId));
 
     const cargarNinos = async () => {

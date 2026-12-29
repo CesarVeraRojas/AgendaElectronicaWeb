@@ -818,3 +818,15 @@ label.btn:focus-within { outline: 3px solid var(--primary); outline-offset: 2px;
 .espacio-jardin .leyenda { margin-bottom: 4px; }
 .espacio-jardin__cabeza { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; overflow-wrap: anywhere; }
 .espacio-jardin__cabeza b { flex: none; }
+
+/* ── Retirar a un niño (2026-12-29) ────────────────────────── */
+.btn-retirar { margin-top: 10px; color: #B3261E; border-color: #B3261E; }
+.btn-retirar:hover { background: #FDECEA; }
+.retiro-puntos { list-style: none; margin: 0 0 14px; padding: 0; }
+.retiro-puntos li { display: flex; gap: 12px; padding: 7px 0; line-height: 1.4; }
+.retiro-puntos .material-icons { flex: none; font-size: 22px; color: var(--primary-dark); }
+.dialogo .field[hidden] { display: none; }
+.historial-linea { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.historial-linea .material-icons { color: var(--primary-dark); }
+.historial-linea span:last-child { margin-left: auto; color: var(--on-surface-variant); text-align: right; }
+#dir-retirados .opcion { margin-top: 14px; }

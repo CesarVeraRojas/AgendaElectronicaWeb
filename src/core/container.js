@@ -98,6 +98,7 @@ import { AdministrarEventos }        from '../domain/usecases/AdministrarEventos
 import { AdministrarMiAgenda }       from '../domain/usecases/AdministrarMiAgenda.js';
 import { ConsultarDirectorio }       from '../domain/usecases/ConsultarDirectorio.js';
 import { GestionarGruposDelNino }    from '../domain/usecases/GestionarGruposDelNino.js';
+import { RetirarNino }               from '../domain/usecases/RetirarNino.js';
 import { GestionarFotoPerfil }       from '../domain/usecases/GestionarFotoPerfil.js';
 import { ConsultarAgendasDelDia }    from '../domain/usecases/ConsultarAgendasDelDia.js';
 import { AbrirRegistroDelDia }       from '../domain/usecases/AbrirRegistroDelDia.js';
@@ -210,6 +211,7 @@ function construir() {
             administrarMiAgenda:        new AdministrarMiAgenda(repos),
             consultarDirectorio:        new ConsultarDirectorio(repos),
             gestionarGruposDelNino:     new GestionarGruposDelNino(repos),
+            retirarNino:                new RetirarNino(repos),
             gestionarFotoPerfil:        new GestionarFotoPerfil(repos),
             consultarAgendasDelDia:     new ConsultarAgendasDelDia(repos),
             abrirRegistroDelDia:        new AbrirRegistroDelDia(repos),
