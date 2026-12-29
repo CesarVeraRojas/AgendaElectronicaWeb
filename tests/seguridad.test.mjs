@@ -82,7 +82,7 @@ console.log('\n── El historial ──');
 const comun = readFileSync(new URL('../../../archivos APP/soporte_comun.php', import.meta.url), 'utf8');
 const bloque = comun.slice(comun.indexOf('function soporte_grupos_de_acciones'), comun.indexOf('function soporte_colegios_de'));
 const enPhp = [...bloque.matchAll(/'([a-z]+_[a-z]+)'/g)].map(m => m[1]).sort();
-check('toda acción del servidor tiene su texto aquí', enPhp.length === 16 && igual(enPhp, Object.keys(ACCIONES).sort()), JSON.stringify(enPhp));
+check('toda acción del servidor tiene su texto aquí', enPhp.length === 19 && igual(enPhp, Object.keys(ACCIONES).sort()), JSON.stringify(enPhp));
 check('y los filtros son los mismos', GRUPOS_ACCIONES.filter(g => g.valor).every(g => bloque.includes(`'${g.valor}'`)));
 const h = aHistorialSoporte({ hoy: '2026-12-28', hay_mas: true, historial: [
     { id: '9', soporte_nombre: 'Sara', accion: 'desbloquear_cuenta', jardines: 'Arcoíris', persona_tipo: 'padre', persona_nombre: 'María Gómez', creado_en: '2026-12-28 15:14:00' },

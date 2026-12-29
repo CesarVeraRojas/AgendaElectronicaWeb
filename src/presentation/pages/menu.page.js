@@ -11,9 +11,13 @@ import { navegar }         from '../router/index.js';
 import { html, esc, crudo }from '../components/html.js';
 import { topBar }          from '../components/ui.js';
 import { avisoError }      from '../components/avisos.js';
-import { textoContador }   from '../../domain/entities/Novedad.js';
+import { textoContador, TipoNovedad } from '../../domain/entities/Novedad.js';
 import { textoAsistenciaHoy } from '../../domain/entities/ResumenColegio.js';
 import { LOGO_AGENDAKIDS } from '../../domain/usecases/ObtenerLogoDelColegio.js';
+import { comoSeVe }        from '../../domain/entities/AvisoGeneral.js';
+import { avisoDePocoEspacio } from '../../domain/entities/Espacio.js';
+import { franjaAviso }     from '../components/avisoGeneral.js';
+import { franja }          from '../components/estadoJardin.js';
 import { proximoEvento, textoFechaEvento, colorDeEvento } from '../../domain/entities/Evento.js';
 import {
     novedadesPendientes, suscribir, marcarVistas, olvidarNovedades, consultarAhora,
@@ -52,6 +56,7 @@ export function render() {
             <div class="page-content menu-content">
                 <img class="menu-banner" id="menu-logo" src="${Casos.obtenerLogoDelColegio.inmediato(sesion)}" alt="" />
                 <h2 class="menu-greeting">Bienvenido, ${sesion?.nombres ?? ''}</h2>
+                <div id="menu-avisos"></div>
                 <div id="menu-novedades"></div>
                 <div id="menu-proximo"></div>
                 <div id="menu-portada"></div>
@@ -149,8 +154,43 @@ async function cargarProximoEvento() {
     }
 }
 
+/**
+ * Los avisos de soporte (2026-12-29), arriba del todo. Si fallan no se pinta
+ * nada: son un anuncio, no el menú.
+ */
+async function cargarAvisos() {
+    const zona = document.getElementById('menu-avisos');
+    if (!zona) return;
+    try {
+        const { ahora, avisos } = await Casos.verAvisosDelMenu.ejecutar();
+        if (!zona.isConnected) return;
+        zona.innerHTML = avisos.map(a => franjaAviso(comoSeVe(a, ahora), { id: a.id })).join('');
+        zona.onclick = (ev) => {
+            const caja = ev.target.closest('[data-entendido]')?.closest('[data-aviso]');
+            if (!caja) return;
+            Casos.verAvisosDelMenu.cerrar(avisos.find(a => String(a.id) === caja.dataset.aviso));
+            caja.remove();
+        };
+    } catch (e) {
+        // Silencio a propósito, como el próximo evento.
+    }
+}
+
+/** A soporte: el hosting se está llenando. Mide solo, como mucho una vez al día. */
+async function cargarEspacio() {
+    const zona = document.getElementById('menu-avisos');
+    try {
+        const aviso = avisoDePocoEspacio(await Casos.consultarEspacio.ver());
+        if (aviso && zona?.isConnected) zona.innerHTML = `<div class="menu-espacio">${franja(aviso)}</div>`;
+    } catch (e) {
+        // Silencio: en la pantalla Espacio se ve qué pasa.
+    }
+}
+
 /** Tarjeta de novedades: lo que ha pasado y aún no se ha mirado. */
-function pintarNovedades(novedades) {
+function pintarNovedades(todas) {
+    // Los avisos de soporte ya se ven en su franja: aquí saldrían dos veces.
+    const novedades = todas.filter(n => n.tipo !== TipoNovedad.AVISO);
     const zona = document.getElementById('menu-novedades');
     if (!zona) return;
 
@@ -231,8 +271,14 @@ export async function init() {
     if (!esSoporte) {
         cargarProximoEvento();
         pintarNovedades(novedadesPendientes());
-        dejarDeEscuchar = suscribir(pintarNovedades);
+        cargarAvisos();
+        dejarDeEscuchar = suscribir((novedades) => {
+            pintarNovedades(novedades);
+            if (novedades.some(n => n.tipo === TipoNovedad.AVISO)) cargarAvisos();
+        });
         consultarAhora();
+    } else {
+        cargarEspacio();
     }
 
     document.getElementById('btn-clave')?.addEventListener('click', () => navegar('cambiar-contrasena'));

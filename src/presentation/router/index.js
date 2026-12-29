@@ -55,6 +55,9 @@ const RUTAS = {
     'corregir-cuenta':           () => import('../pages/corregir-cuenta.page.js'),
     'historial-soporte':         () => import('../pages/historial-soporte.page.js'),
     'cambiar-contrasena':        () => import('../pages/cambiar-contrasena.page.js'),
+    'espacio':                   () => import('../pages/espacio.page.js'),
+    'avisos-soporte':            () => import('../pages/avisos-soporte.page.js'),
+    'editar-aviso':              () => import('../pages/editar-aviso.page.js'),
 };
 
 /** Única ruta pública, igual que en Android. */

@@ -14,11 +14,13 @@ import { situacion, textoActividad, nuevoVencimiento, sumarDias, soloFecha, fech
 import { validarLogo, TIPOS_LOGO } from '../../domain/entities/Jardin.js';
 import { CONFIRMACION_FAMILIA, textoJardinesDe, textoAutorizado, motivoParaNoAutorizar,
          queVeraLaDireccion } from '../../domain/entities/AcudienteAutorizado.js';
+import { PARTES_JARDIN, tamano, porcentaje, textoCrecioJardin, textoMedido } from '../../domain/entities/Espacio.js';
 import { inicialesAcudiente }  from '../../domain/entities/Matricula.js';
 import { enlaceWhatsapp }      from '../../domain/entities/Directorio.js';
 import { html, crudo }         from '../components/html.js';
 import { topBar, seccion, campoArea, spinner, estadoVacio, bloqueError } from '../components/ui.js';
 import { pastilla, franja }    from '../components/estadoJardin.js';
+import { barraEspacio }        from '../components/barraEspacio.js';
 import { abrirDialogo, confirmar } from '../components/dialogo.js';
 import { avisoError, avisoExito }  from '../components/avisos.js';
 
@@ -144,6 +146,20 @@ async function pintarAutorizados() {
     } catch (e) { caja.innerHTML = bloqueError(e.message); }
 }
 
+async function pintarEspacio() {
+    const caja = document.getElementById('espacio-jardin');
+    caja.innerHTML = spinner('Midiendo…');
+    try {
+        const e = await Casos.consultarEspacio.ver();
+        const j = e.jardines.find(x => x.id === id);
+        caja.innerHTML = j ? html`
+            <div class="espacio-total"><b>${tamano(j.total)}</b><span>${j.total ? `el ${porcentaje(j.total, e.plan)} del hosting`.replace('el menos', 'menos') : 'todavía no ha subido archivos'}</span></div>
+            ${crudo(j.total ? barraEspacio(PARTES_JARDIN, j, j.total) : '')}
+            <p class="jardin__pie">${textoCrecioJardin(j)}. ${textoMedido(e)}</p>`
+            : html`<p class="jardin__pie">Este jardín es nuevo: aparecerá en la próxima medición.</p>`;
+    } catch (e) { caja.innerHTML = bloqueError(e.message); }
+}
+
 async function cargar() {
     const caja = document.getElementById('ver-jardin');
     if (!caja) return;
@@ -156,6 +172,7 @@ async function cargar() {
         caja.innerHTML = html`
             ${crudo(seccionEstado())}
             ${crudo(seccion('Uso del jardín', '<div id="uso"></div>'))}
+            ${crudo(seccion('Espacio que ocupa', '<div id="espacio-jardin"></div>'))}
             ${crudo(seccionLogo())}
             ${crudo(seccionDirectores())}
             ${crudo(seccionAutorizados())}
@@ -168,6 +185,7 @@ async function cargar() {
     }
     document.getElementById('logo-archivo').addEventListener('change', cambiarLogo);
     pintarAutorizados();
+    pintarEspacio();
     // Aparte: si el uso falla, lo demás sigue sirviendo.
     const uso = document.getElementById('uso');
     uso.innerHTML = spinner('Contando…');

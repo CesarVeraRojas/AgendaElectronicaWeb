@@ -19,7 +19,7 @@ const check = (n, c, x = '') => { if (c) { ok++; console.log(`  ✅ ${n}`); } el
 console.log('\n── El menú de soporte ──');
 const menu = new ObtenerMenuPorRol();
 const ops = menu.ejecutar(new Sesion({ userType: Rol.SOPORTE, userId: 1 }));
-check('soporte ve "Jardines", "Usuarios" e "Historial"', ops.map(o => o.ruta).join(',') === 'jardines,usuarios,historial-soporte', JSON.stringify(ops));
+check('soporte ve Jardines, Usuarios, Historial, Espacio y Avisos', ops.map(o => o.ruta).join(',') === 'jardines,usuarios,historial-soporte,espacio,avisos-soporte', JSON.stringify(ops));
 check('el director tampoco ve "Usuarios"', !menu.ejecutar(new Sesion({ userType: Rol.DIRECTOR, userId: 1 })).some(o => o.ruta === 'usuarios'));
 check('sin circulares ni mensajes, que son de un jardín', !ops.some(o => ['circulares', 'mensajes'].includes(o.ruta)));
 check('el director sigue sin ver "Jardines"', !menu.ejecutar(new Sesion({ userType: Rol.DIRECTOR, userId: 1 })).some(o => o.ruta === 'jardines'));

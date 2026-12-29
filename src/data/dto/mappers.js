@@ -24,6 +24,7 @@ import { Circular, PaginaDeCirculares, LecturaDeCircular, FamiliaLectora } from 
 import { Jardin } from '../../domain/entities/Jardin.js';
 import { Cuenta } from '../../domain/entities/Cuenta.js';
 import { AnotacionSoporte } from '../../domain/entities/HistorialSoporte.js';
+import { AvisoGeneral } from '../../domain/entities/AvisoGeneral.js';
 import { Evento, CalendarioDeEventos } from '../../domain/entities/Evento.js';
 import { ActividadAgenda, MiAgenda } from '../../domain/entities/MiAgenda.js';
 import { AcudienteDirectorio } from '../../domain/entities/Directorio.js';
@@ -702,6 +703,35 @@ export function aHistorialSoporte(json) {
             id: Number(h.id), soporte: h.soporte_nombre ?? '', accion: h.accion ?? '', jardines: h.jardines ?? '',
             personaTipo: h.persona_tipo ?? null, personaNombre: h.persona_nombre ?? null,
             detalle: h.detalle ?? null, cuando: h.creado_en ?? '',
+        })),
+    };
+}
+
+/** soporte_espacio.php (2026-12-29). Todo en bytes. */
+export function aEspacio(json) {
+    const e = json?.espacio ?? {};
+    const n = (v) => Number(v ?? 0) || 0;
+    const partes = (o) => ({ fotos: n(o?.fotos), videos: n(o?.videos), adjuntos: n(o?.adjuntos) });
+    return {
+        hoy: e.hoy ?? null, medidoEn: e.medido_en ?? null, completa: e.completa === true,
+        plan: n(e.plan), total: n(e.total), avisoPorcentaje: n(e.aviso_porcentaje) || 80,
+        partes: { ...partes(e.partes), copias: n(e.partes?.copias), otros: n(e.partes?.otros) },
+        nuevos: n(e.nuevos), copiasFotos: n(e.copias_fotos), meses: e.meses === null || e.meses === undefined ? null : n(e.meses),
+        sinDueno: n(e.sin_dueno),
+        jardines: (Array.isArray(e.jardines) ? e.jardines : []).map(j => ({
+            id: Number(j.id), nombre: j.nombre ?? '', total: n(j.total), ...partes(j), nuevos: n(j.nuevos) })),
+    };
+}
+
+/** avisos_generales.php y soporte_avisos.php (2026-12-29). */
+export function aAvisosGenerales(json) {
+    return {
+        ahora:  json?.ahora ?? '',
+        avisos: (Array.isArray(json?.avisos) ? json.avisos : []).map(a => new AvisoGeneral({
+            id: Number(a.id), tipo: a.tipo, titulo: a.titulo ?? '', mensaje: a.mensaje ?? '', empieza: a.empieza ?? '', termina: a.termina ?? '',
+            enCurso: a.en_curso === true, version: a.version ?? '', colegioId: a.colegio_id == null ? null : Number(a.colegio_id), jardin: a.jardin ?? null,
+            direccion: a.direccion === true, profesionales: a.profesionales === true, familias: a.familias === true, alCelular: a.al_celular === true,
+            creadoEn: a.creado_en ?? null, quitadoEn: a.quitado_en ?? null, vigente: a.vigente !== false,
         })),
     };
 }

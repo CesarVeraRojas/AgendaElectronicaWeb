@@ -21,6 +21,9 @@ export const ACCIONES = {
     corregir_cuenta:        { texto: 'Corrigió los datos de una cuenta',   icono: 'edit' },
     autorizar_acudiente:    { texto: 'Autorizó a un acudiente en otro jardín', icono: 'how_to_reg' },
     retirar_autorizacion:   { texto: 'Retiró una autorización',            icono: 'person_remove' },
+    publicar_aviso:         { texto: 'Publicó un aviso',                   icono: 'campaign' },
+    editar_aviso:           { texto: 'Corrigió un aviso',                  icono: 'edit' },
+    quitar_aviso:           { texto: 'Quitó un aviso',                     icono: 'visibility_off' },
 };
 
 export const PERIODOS = [
@@ -30,6 +33,7 @@ export const PERIODOS = [
 export const GRUPOS_ACCIONES = [
     { valor: '', etiqueta: 'Todo' }, { valor: 'jardines', etiqueta: 'Jardines y directores' },
     { valor: 'cuentas', etiqueta: 'Cuentas y contraseñas' }, { valor: 'familias', etiqueta: 'Familias de otro jardín' },
+    { valor: 'avisos', etiqueta: 'Avisos' },
 ];
 
 const PERSONAS = { director: 'dirección', profesional: 'profesional', padre: 'acudiente' };

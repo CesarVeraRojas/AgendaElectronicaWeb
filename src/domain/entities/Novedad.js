@@ -10,6 +10,7 @@ export const TipoNovedad = {
     CIRCULAR:    'circular',
     EVENTO:      'evento',
     MI_AGENDA:   'mi_agenda',
+    AVISO:       'aviso',
 };
 
 /** A qué pantalla lleva cada tipo de aviso. */
@@ -20,6 +21,7 @@ const RUTA_POR_TIPO = {
     [TipoNovedad.CIRCULAR]:    'circulares',
     [TipoNovedad.EVENTO]:      'eventos',
     [TipoNovedad.MI_AGENDA]:   'mi-agenda',
+    [TipoNovedad.AVISO]:       'menu',
 };
 
 /** El icono de cada tipo en la tarjeta de novedades del menú. */
@@ -30,6 +32,7 @@ const ICONO_POR_TIPO = {
     [TipoNovedad.CIRCULAR]:    'campaign',
     [TipoNovedad.EVENTO]:      'event',
     [TipoNovedad.MI_AGENDA]:   'today',
+    [TipoNovedad.AVISO]:       'campaign',
 };
 
 export class Novedad {

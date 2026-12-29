@@ -224,6 +224,14 @@ export class AgendaApiDataSource {
     getCuentaPorCorregir(id)            { return this.http.get('soporte_corregir_cuenta.php', { id }); }
     corregirCuenta(cuerpo)              { return this.http.post('soporte_corregir_cuenta.php', cuerpo); }
     getHistorialSoporte(filtros)        { return this.http.get('soporte_historial.php', filtros); }
+    // Fase 4 (2026-12-29): espacio y avisos. Medir puede tardar más que lo demás.
+    getEspacio()                        { return this.http.get('soporte_espacio.php'); }
+    medirEspacio()                      { return this.http.post('soporte_espacio.php', {}); }
+    getAvisosDeSoporte()                { return this.http.get('soporte_avisos.php'); }
+    getAlcanceDeAviso(filtros)          { return this.http.get('soporte_avisos.php', { alcance: 1, ...filtros }); }
+    cambiarAvisoDeSoporte(cuerpo)       { return this.http.post('soporte_avisos.php', cuerpo); }
+    /** Los que le tocan a quien tiene la sesión: director, profesional o acudiente. */
+    getAvisosGenerales()                { return this.http.get('avisos_generales.php'); }
     /** La de quien tiene la sesión, en cualquiera de los cuatro roles. */
     cambiarMiContrasena(actual, nueva)  { return this.http.post('cambiar_mi_contrasena.php', { actual, nueva }); }
 

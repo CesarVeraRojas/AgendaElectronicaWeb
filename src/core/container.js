@@ -39,6 +39,8 @@ import { CuentaRepositoryImpl }       from '../data/repositories/CuentaRepositor
 import { EventoRepositoryImpl }       from '../data/repositories/EventoRepositoryImpl.js';
 import { MiAgendaRepositoryImpl }     from '../data/repositories/MiAgendaRepositoryImpl.js';
 import { DirectorioRepositoryImpl }   from '../data/repositories/DirectorioRepositoryImpl.js';
+import { EspacioRepositoryImpl }      from '../data/repositories/EspacioRepositoryImpl.js';
+import { AvisoGeneralRepositoryImpl } from '../data/repositories/AvisoGeneralRepositoryImpl.js';
 
 // Domain — casos de uso
 import { IniciarSesion }             from '../domain/usecases/IniciarSesion.js';
@@ -99,6 +101,9 @@ import { GestionarGruposDelNino }    from '../domain/usecases/GestionarGruposDel
 import { GestionarFotoPerfil }       from '../domain/usecases/GestionarFotoPerfil.js';
 import { ConsultarAgendasDelDia }    from '../domain/usecases/ConsultarAgendasDelDia.js';
 import { AbrirRegistroDelDia }       from '../domain/usecases/AbrirRegistroDelDia.js';
+import { ConsultarEspacio }          from '../domain/usecases/ConsultarEspacio.js';
+import { AdministrarAvisos }         from '../domain/usecases/AdministrarAvisos.js';
+import { VerAvisosDelMenu }          from '../domain/usecases/VerAvisosDelMenu.js';
 
 function construir() {
     // ── Fuentes de datos ────────────────────────────────────────
@@ -142,6 +147,8 @@ function construir() {
         eventoRepository:       new EventoRepositoryImpl({ apiDataSource }),
         miAgendaRepository:     new MiAgendaRepositoryImpl({ apiDataSource }),
         directorioRepository:   new DirectorioRepositoryImpl({ apiDataSource }),
+        espacioRepository:      new EspacioRepositoryImpl({ apiDataSource }),
+        avisoGeneralRepository: new AvisoGeneralRepositoryImpl({ apiDataSource, localStorageDataSource }),
     };
 
     // ── Casos de uso ────────────────────────────────────────────
@@ -206,6 +213,9 @@ function construir() {
             gestionarFotoPerfil:        new GestionarFotoPerfil(repos),
             consultarAgendasDelDia:     new ConsultarAgendasDelDia(repos),
             abrirRegistroDelDia:        new AbrirRegistroDelDia(repos),
+            consultarEspacio:           new ConsultarEspacio(repos),
+            administrarAvisos:          new AdministrarAvisos(repos),
+            verAvisosDelMenu:           new VerAvisosDelMenu(repos),
         },
     };
 }

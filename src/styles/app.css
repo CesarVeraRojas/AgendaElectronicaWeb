@@ -784,3 +784,37 @@ label.btn:focus-within { outline: 3px solid var(--primary); outline-offset: 2px;
 .cambio-dato span { font-size: 13px; color: var(--on-surface-variant); }
 .cambio-dato s { color: #8C1D18; }
 .cambio-dato strong { color: #1B5E20; }
+
+/* ── Soporte, fase 4 (2026-12-29): espacio y avisos ── */
+#menu-avisos { width: 100%; min-width: 0; }
+.menu-espacio { margin-bottom: 14px; text-align: left; }
+.aviso-general { display: flex; gap: 12px; width: 100%; box-sizing: border-box; margin-bottom: 14px; padding: 14px 16px; border-radius: 14px;
+                 border-left: 5px solid #0277BD; background: #E8F0FE; color: #0B1D3A; text-align: left; font-size: 14px; line-height: 1.45; }
+.aviso-general > div { min-width: 0; overflow-wrap: anywhere; }
+.aviso-general strong { font-size: 16px; }
+.aviso-general p { margin: 4px 0 0; white-space: pre-line; }
+.aviso-general .btn { min-height: 40px; padding: 4px 0; }
+.aviso-general--naranja { border-left-color: #EF8E1B; background: #FFF3E0; color: #6B3B00; }
+.dialogo .aviso-general p { color: inherit; }
+.aviso-soporte__texto { margin: 0 0 8px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.casillas { display: flex; flex-wrap: wrap; gap: 0 24px; }
+#caja-empieza[hidden] { display: none; }
+.barra { display: flex; gap: 2px; height: 16px; margin: 10px 0; border-radius: 999px; background: #E3E7EB; overflow: hidden; }
+.barra__trozo { display: block; flex: none; height: 100%; min-width: 2px; }
+.barra__trozo--fotos { background: #0277BD; }
+.barra__trozo--videos { background: #EF8E1B; }
+.barra__trozo--adjuntos { background: #2E9E4F; }
+.barra__trozo--copias { background: #7E57C2; }
+.barra__trozo--otros { background: #78909C; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 10px; font-size: 14px; }
+.leyenda__item { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda__item i { width: 12px; height: 12px; border-radius: 3px; }
+.espacio-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.espacio-total b { font-size: 34px; color: #0277BD; }
+.espacio-total span { color: var(--on-surface-variant); }
+.espacio-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--on-surface-variant); }
+.espacio-jardin { padding: 14px 0; border-bottom: 1px solid #E0E3E7; }
+.espacio-jardin:last-child { border-bottom: 0; }
+.espacio-jardin .leyenda { margin-bottom: 4px; }
+.espacio-jardin__cabeza { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; overflow-wrap: anywhere; }
+.espacio-jardin__cabeza b { flex: none; }
